@@ -1,0 +1,47 @@
+{
+  "status": "PRELIMINARY_PROPOSED_ARCHITECTURE_DEBUG_RUN; NOT_THE_HISTORICAL_51_PERCENT_BENCHMARK",
+  "input_file": "C:\\Users\\sreek\\Desktop\\papers\\fluid\\v2\\transition_summary.csv",
+  "n_rows": 6,
+  "n_train": 4,
+  "n_test": 2,
+  "n_qubits": 2,
+  "n_layers": 2,
+  "n_trainable_parameters": 18,
+  "measurement_observables": [
+    "Z0",
+    "Z1",
+    "X0",
+    "X1"
+  ],
+  "simulator": "Qiskit Statevector; exact noiseless expectations",
+  "optimizer": "COBYLA",
+  "maxiter": 300,
+  "seed": 7,
+  "train_mse_standardized": 0.005836424766702551,
+  "test_mse_standardized": 324.9238110525983,
+  "optimizer_success": false,
+  "optimizer_message": "Return from COBYLA because the objective function has been evaluated MAXFUN times.",
+  "scalers": {
+    "x_mean": [
+      7.15,
+      0.8355
+    ],
+    "x_scale": [
+      0.11180339887498948,
+      0.37835334014648264
+    ],
+    "y_mean": [
+      7.25,
+      1.254
+    ],
+    "y_scale": [
+      0.11180339887498968,
+      0.5824246732410983
+    ],
+    "input_angle_scale": [
+      1.341640786499877,
+      1.6267862198909202
+    ]
+  },
+  "warning": "This tiny dataset is for execution/debugging only. It is not a time-resolved POD dataset and cannot validate the historical 51% MSE improvement. The physical data are ordered by LR, not by time."
+}

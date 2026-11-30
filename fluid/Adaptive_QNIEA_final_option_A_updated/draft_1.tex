@@ -1,0 +1,323 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,bm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{siunitx}
+\usepackage[numbers,square,sort&compress]{natbib}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xr-hyper}
+\externaldocument[S-]{supp_1}
+\usepackage{xurl}
+\usepackage{float}
+\usepackage{placeins}
+\graphicspath{{figures/}}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue}
+\sisetup{detect-all}
+\setlength{\parskip}{0.25em}
+\setlength{\parindent}{1.1em}
+\renewcommand{\arraystretch}{1.12}
+\SetKwInput{KwIn}{Input}
+\SetKwInput{KwOut}{Output}
+\SetKwComment{tcp}{\small\itshape // }{}
+\title{\bfseries Quantum Latent Dynamics of Multiscale Capillary Breakup with Adaptive-QNIEA}
+\author{Kantipudi Charan Sai Sree}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Capillary-bridge breakup couples interfacial curvature, inertia, viscosity and geometric confinement. This work examines a reduced-order modelling route for these dynamics by combining axisymmetric Basilisk simulations, proper orthogonal decomposition (POD) and a variational quantum latent propagator termed Adaptive Quantum Nonlinear Instability Evolution Architecture (Adaptive-QNIEA). The available case-level dataset contains 13 simulations spanning perturbation amplitudes $\epsilon\in\{0.01,0.02,0.03\}$ and aspect ratios $\Lambda=L/R_0\in[7.0,7.6]$. At $\epsilon=0.02$, the reported maximum velocity increases from 0.442 to 22.430 as $\Lambda$ rises from 7.0 to 7.6, while the minimum neck radius decreases from 0.2870 to 0.0037. A conditional three-point power-law fit with $\Lambda_c=7.30$ gives $\beta=2.1086$ ($R^2=0.9842$); sensitivity to the assumed critical point prevents interpreting this value as a universal exponent. The original quantum-model comparison reports an MSE reduction from approximately $1.295\times10^{-3}$ to $6.34\times10^{-4}$, or about 51\%. That comparison is retained as a reported benchmark, while its full protocol is identified as requiring further documentation. We distinguish it from a separately specified two-qubit reference circuit, for which no equivalent performance claim is made. The study therefore presents a focused numerical and reduced-order investigation rather than a claim of quantum advantage.
+\end{abstract}
+
+\noindent\textbf{Keywords:} capillary breakup; liquid bridge; Basilisk; proper orthogonal decomposition; reduced-order modelling; variational quantum circuit; latent dynamics
+
+\section{Introduction}
+Liquid bridges and jets become unstable when surface tension competes with inertia, viscosity and geometric constraints. The Rayleigh--Plateau mechanism describes the growth of sufficiently long-wavelength disturbances on an ideal cylindrical column, whereas nonlinear pinch-off involves rapidly increasing curvature and strongly localized spatial scales \citep{Rayleigh1878,Plateau1873,Eggers1993,EggersVillermaux2008}. These processes matter in droplet formation, atomization, printing and microfluidic transport.
+
+Interface-capturing solvers such as Basilisk resolve these flows using adaptive mesh refinement and volume-of-fluid methods \citep{Popinet2009,Popinet2018,Brackbill1992}. Their spatial and temporal resolution is valuable, but storing and repeatedly advancing full flow fields can be expensive. POD reduces a sequence of high-dimensional snapshots to a small set of coordinates \citep{Holmes2012,RowleyDawson2017,BruntonKutz2019}. The remaining task is to propagate those coordinates accurately, particularly when the flow approaches a strongly nonlinear regime. A low reconstruction error does not guarantee an accurate latent trajectory.
+
+Here we examine a workflow in which Basilisk flow fields are compressed with POD and the resulting latent states are advanced by a variational quantum model. The purpose is not to claim that a quantum processor outperforms a classical one. Rather, we ask whether a parameterized quantum latent map can serve as a useful nonlinear propagator and report the available comparison alongside the limits of its present documentation. Variational circuits provide trainable state transformations and have been studied as models for learning and optimization \citep{Cerezo2021,Benedetti2019,Biamonte2017}. Their use in this setting is an empirical modelling choice; any advantage must be established against controlled classical baselines.
+
+The paper makes three bounded contributions. First, it quantifies the reported change in maximum velocity and minimum neck radius across the available 13 liquid-bridge cases. Second, it reports a conditional near-transition scaling fit and explicitly evaluates its sensitivity to the assumed critical aspect ratio. Third, it formulates a POD-to-quantum-latent propagation workflow, records the previously reported 51\% MSE reduction, and specifies a separate two-qubit reference architecture without conflating the two. Detailed governing-scale, energy, volume-conservation and dynamic-timescale derivations are provided in Supplementary Notes S1--S3; the expanded POD and quantum formulation is in Supplementary Note S4. Supporting images are cited at the relevant points in the text.
+
+\section{Physical model and numerical dataset}
+\subsection{Geometry and governing balances}
+The initial bridge has reference radius $R_0$ and axial separation $L$. Its aspect ratio is $\Lambda=L/R_0$, and the imposed perturbation amplitude is $\epsilon$. The bridge geometry and notation are illustrated in Supplementary Fig.~\ref{S-fig:si_geometry}. The liquid is treated as incompressible and Newtonian, with density $\rho$, dynamic viscosity $\mu$ and surface tension $\sigma$. The governing equations are
+\[\begin{aligned}
+\nabla\cdot\bm u&=0,\\
+\rho\left(\frac{\partial\bm u}{\partial t}+\bm u\cdot\nabla\bm u\right)&=-\nabla p+\mu\nabla^2\bm u+\bm f_\sigma.
+\end{aligned}\]
+where $\bm f_\sigma$ denotes the interfacial surface-tension force. In a continuum-surface-force representation, $\bm f_\sigma=\sigma\kappa\delta_\Gamma\bm n$, with curvature $\kappa$, interface delta distribution $\delta_\Gamma$ and consistently oriented normal $\bm n$ \citep{Brackbill1992}. The corresponding static normal-stress jump is $\Delta p=\sigma\kappa$.
+
+Balancing capillary pressure with inertia gives the characteristic capillary--inertial velocity and time scales
+\[
+U_{ci}=\sqrt{\frac{\sigma}{\rho R_0}},\qquad t_{ci}=\sqrt{\frac{\rho R_0^3}{\sigma}}.
+\]
+The viscous--capillary time is $t_\nu=\mu R_0/\sigma$, and their ratio is the Ohnesorge number $Oh=\mu/\sqrt{\rho\sigma R_0}$. These are dimensional scales, not measured values for the present cases: the case-level data supplied for this analysis do not specify dimensional material properties or normalization conventions. The full balances, nondimensional equation and the finite-bridge caveat associated with the Rayleigh--Plateau criterion are given in Supplementary Note S1.
+
+\subsection{Simulation data and observables}
+The supplied simulation description identifies axisymmetric multiphase Basilisk calculations using a finite-volume projection method, adaptive mesh refinement and a volume-of-fluid interface representation \citep{Popinet2009,Popinet2018,Brackbill1992}. The initial bridge was perturbed using multiple harmonic components. The case-level table contains 13 runs. For each run, the reported quantities are maximum velocity $U_{\max}$, minimum neck radius $R_{\min}$, breakup time when available, and a qualitative status. Since units and normalization were not included in the supplied master table, the values below are reproduced without assigning physical units.
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[t]{0.49\linewidth}
+\includegraphics[width=\linewidth]{fig02_velocity_aspect_ratio}
+\caption{Maximum velocity.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\linewidth}
+\includegraphics[width=\linewidth]{fig03_neck_radius}
+\caption{Minimum neck radius.}
+\end{subfigure}
+\caption{Reported case-level observables as functions of aspect ratio for the three perturbation amplitudes.}
+\label{fig:observables}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Case-level simulation summary.}
+\label{tab:cases}
+\small
+\begin{tabular}{rrrrrl}
+\toprule
+$\epsilon$ & $\Lambda$ & $U_{\max}$ & $R_{\min}$ & $t_b$ & Status\\
+\midrule
+0.01&7.2&0.191&0.3870&--&No breakup\\
+0.01&7.4&0.316&0.3540&--&No breakup\\
+0.01&7.6&0.382&0.3340&--&No breakup\\
+0.02&7.0&0.442&0.2870&--&No breakup\\
+0.02&7.1&0.640&0.2360&--&No breakup\\
+0.02&7.2&0.809&0.2210&--&No breakup\\
+0.02&7.3&1.451&0.1570&--&Strong thinning\\
+0.02&7.4&2.116&0.1260&--&Near breakup\\
+0.02&7.5&7.237&0.0440&--&Near breakup\\
+0.02&7.6&22.430&0.0037&4.98&Yes\\
+0.03&7.2&22.390&0.0070&4.79&Yes\\
+0.03&7.4&16.860&0.0072&4.58&Yes\\
+0.03&7.6&20.270&0.0074&4.44&Yes\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For $\epsilon=0.02$, $U_{\max}$ rises by a factor of about 50.7 between $\Lambda=7.0$ and 7.6, while $R_{\min}$ falls by approximately 98.7\%. The three $\epsilon=0.03$ velocity values are not monotonic in $\Lambda$; this variation is retained rather than smoothed. Since the parameter combinations are not a complete factorial sweep, the table does not isolate a causal effect of perturbation amplitude. A schematic of the successive neck-thinning stages is provided in Supplementary Fig.~\ref{S-fig:si_necking}.
+
+\subsection{Numerical information available for reproduction}
+The source material does not provide the Basilisk source files, full initial-condition definitions, material-property values, boundary conditions, refinement levels, time-step tolerances or mesh-convergence histories. These omissions limit independent reproduction of the CFD runs. We therefore distinguish the reported case-level observations from a fully reproducible numerical campaign. A concise checklist of the missing numerical metadata is provided in Supplementary Note S5.
+
+\section{Finite-range scaling behaviour}
+We examine the empirical form
+\[
+U_{\max}=A(\Lambda-\Lambda_c)^\beta,\qquad \Lambda>\Lambda_c,
+\]
+where $A$ is a fitted prefactor, $\Lambda_c$ is an assumed critical aspect ratio and $\beta$ is a fitted exponent. For fixed $\Lambda_c$, the logarithmic variables $x_i=\ln(\Lambda_i-\Lambda_c)$ and $y_i=\ln U_{\max,i}$ give a linear least-squares fit. The regression formulae and sensitivity calculations are detailed in Supplementary Note S2.
+
+For $\epsilon=0.02$, the three points $\Lambda=7.4,7.5,7.6$ and assumed $\Lambda_c=7.30$ give $\widehat\beta=2.1086$, $\widehat A\approx255.24$ and $R^2=0.9842$. The fit and its sensitivity are shown in Fig.~\ref{fig:scaling}. The high $R^2$ must be read in light of the sample size: three observations and two fitted parameters leave one residual degree of freedom.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.88\linewidth]{fig04_scaling_and_sensitivity (2)}
+\caption{Conditional log--log fit for the three $\epsilon=0.02$ cases with $\Lambda\geq7.4$ at $\Lambda_c=7.30$, together with the reported sensitivity of $\widehat\beta$ to the assumed critical point.}
+\label{fig:scaling}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Sensitivity of the fitted exponent to the assumed critical aspect ratio.}
+\label{tab:sensitivity}
+\begin{tabular}{ccc}
+\toprule
+$\Lambda_c$&$\widehat\beta$&$R^2$\\
+\midrule
+7.10&1.9107&0.8262\\
+7.15&1.3494&0.7713\\
+7.20&1.9100&0.8512\\
+7.25&1.3069&0.7972\\
+7.30&2.1086&0.9842\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The fitted exponent varies appreciably with $\Lambda_c$. The data therefore support a conditional empirical fit for the selected critical point, not a universal critical exponent or an established bifurcation law. More near-transition cases and independent justification of $\Lambda_c$ would be required to strengthen that conclusion.
+
+\section{POD and Adaptive-QNIEA latent propagation}
+\subsection{POD representation}
+Let $\bm q_j\in\mathbb R^m$ denote a discretized flow or interface snapshot. After subtracting the temporal mean, arrange the snapshots as columns of $\bm X$ and compute $\bm X=\bm U\bm\Sigma\bm V^{\mathsf T}$. Retaining the first $r$ left singular vectors gives $\bm\Phi_r$. The latent coordinates and reconstruction are
+\[
+\bm z_j=\bm\Phi_r^{\mathsf T}(\bm q_j-\bar{\bm q}),\qquad
+\widehat{\bm q}_j=\bar{\bm q}+\bm\Phi_r\bm z_j.
+\]
+The retained POD energy is $E_r=\sum_{k=1}^r s_k^2/\sum_k s_k^2$. The supplied materials do not state the retained rank, singular-value spectrum or numerical value of $E_r$; these should not be inferred. The snapshot construction and local error-growth argument are given in Supplementary Note S3.
+
+\subsection{Quantum latent map}
+For normalized latent input $\widetilde{\bm z}_n$, the variational model prepares an encoded state, applies trainable unitary layers and measures selected observables. In compact form,
+\[
+|\psi_n\rangle=\mathcal U(\bm\theta)|\psi_0(\widetilde{\bm z}_n)\rangle,
+\qquad
+\bm m_n=\big(\langle\widehat O_1\rangle,\ldots,\langle\widehat O_s\rangle\big)^{\mathsf T},
+\]
+with a classical readout mapping $\bm m_n$ to the next latent state. The training objective is the mean squared one-step latent prediction error, evaluated on a specified training partition. The original benchmark's full preprocessing, split and architecture settings are not all present in the supplied package; accordingly, its reported MSE values are not presented as an independently reconstructed result.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{fig05_method_workflow}
+\caption{POD-to-latent-propagation workflow. The diagram summarizes the intended comparison between classical and variational quantum latent maps.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{Algorithmic workflow}
+Algorithm~\ref{alg:qn} summarizes the POD-to-Adaptive-QNIEA workflow. It describes the modelling procedure and does not imply that the proposed two-qubit reference circuit generated the historical benchmark.
+
+\begin{algorithm}[t]
+\caption{POD-based Adaptive-QNIEA latent propagation}
+\label{alg:qn}
+\KwIn{Flow snapshots $\{\bm q_j\}_{j=1}^{N}$; retained POD rank $r$; latent training pairs; circuit ansatz $\mathcal U(\bm\theta)$; optimizer and stopping tolerance.}
+\KwOut{Trained latent propagator $\mathcal F_{\bm\theta}$ and reconstructed predicted states.}
+Compute the snapshot mean $\bar{\bm q}$ and centered snapshot matrix $\bm X$\;
+Compute the SVD of $\bm X$ and retain the first $r$ POD modes $\bm\Phi_r$\;
+Project each snapshot to obtain latent coordinates $\bm z_j=\bm\Phi_r^{\mathsf T}(\bm q_j-\bar{\bm q})$\;
+Normalize the input and target latent coordinates using training-set statistics only\;
+Initialize variational parameters $\bm\theta$ and classical readout parameters\;
+\While{the optimizer has not met its stopping criterion}{
+ Encode each training input into $|\psi_0(\widetilde{\bm z}_j)\rangle$\;
+ Apply the trainable circuit $\mathcal U(\bm\theta)$ and evaluate the selected observables\;
+ Map the measured expectation values through the classical readout to predict $\widehat{\widetilde{\bm z}}_{j+1}$\;
+ Evaluate the training loss and update the trainable parameters\;
+}
+Apply the trained map recursively to predict latent trajectories\;
+Decode predictions using $\widehat{\bm q}_{j}=\bar{\bm q}+\bm\Phi_r\widehat{\bm z}_{j}$\;
+Evaluate held-out latent and physical-space errors using the same protocol as the classical baseline\;
+\end{algorithm}
+
+\subsection{Reported benchmark and proposed reference circuit}
+The historical comparison reports $\mathrm{MSE}_{C}\approx1.295\times10^{-3}$ for the classical latent model and $\mathrm{MSE}_{Q}\approx6.34\times10^{-4}$ for Adaptive-QNIEA. The relative reduction calculated from these two reported values is
+\[
+100\left(1-\frac{6.34\times10^{-4}}{1.295\times10^{-3}}\right)\approx51.0\%.
+\]
+This is a reported benchmark result. Its underlying prediction arrays, complete train/test protocol, repeated-run variability and all model settings were not included in the material available for this revision. We therefore do not describe it as evidence of quantum advantage.
+
+A separate two-qubit reference circuit is specified in Fig.~\ref{fig:circuit}. It encodes two normalized latent coordinates with $R_y$ and $R_z$ rotations, applies two rotation--entanglement layers, measures $\langle Z_0\rangle$, $\langle Z_1\rangle$, $\langle X_0\rangle$ and $\langle X_1\rangle$, and uses an affine classical readout. The reference implementation uses exact statevector expectation values and COBYLA; it is a noiseless classical simulation of a parameterized circuit, not a quantum-hardware experiment. The model has 18 trainable real parameters. The included preliminary run does not establish predictive performance, and this circuit is not attributed the historical 51\% result. Full circuit equations and implementation limits are in Supplementary Note S4.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\linewidth]{fig09_proposed_quantum_circuit}
+\caption{Explicit two-qubit reference architecture. This proposed circuit is distinct from the historical benchmark implementation and is not claimed to have produced its reported MSE reduction.}
+\label{fig:circuit}
+\end{figure}
+
+\section{Results and discussion}
+The case-level results show a pronounced change in the $\epsilon=0.02$ sequence at the upper end of the sampled aspect-ratio interval. From $\Lambda=7.4$ to 7.6, $U_{\max}$ increases from 2.116 to 22.430 while $R_{\min}$ decreases from 0.1260 to 0.0037. These paired trends are consistent with stronger neck thinning and velocity amplification. The $\epsilon=0.03$ cases already have small reported neck radii throughout their sampled interval, but their velocities are not monotonic with aspect ratio. With only 13 cases and uneven parameter combinations, the data support a descriptive comparison rather than a complete stability map.
+
+The scaling analysis gives a useful compact description of the selected three-point sequence, but its exponent is sensitive to the assumed $\Lambda_c$. It should therefore be treated as a finite-range empirical descriptor. The 57,893-row temporal analysis supplied with the project reports a peak velocity of 0.688608 at time 0.583167 and a mean and standard deviation of $v\sqrt R$ of 0.072996 and 0.047148. The associated velocity and capillary--inertial plots are reproduced as source-provided diagnostics in Supplementary Fig.~\ref{S-fig:si_temporal}; the raw trajectory was not included in the package used for this revision, so these statistics and traces were not independently regenerated. The corresponding bridge-radius trace is shown in Supplementary Fig.~\ref{S-fig:si_radius}. These figures are retained as supporting diagnostics rather than independently audited evidence.
+
+The reported 51\% MSE reduction is numerically consistent with the two MSE values stated above. Its scientific interpretation depends on the benchmark protocol: matched train/test data, normalization, model capacity, tuning budget and repeated-run uncertainty are needed to assess robustness. The proposed two-qubit circuit makes one architecture explicit, but its preliminary run is not a validation of the historical benchmark. No speedup, sample advantage or hardware advantage is claimed. The next useful validation is a controlled, trajectory-wise comparison with transparent classical latent baselines and physical-space rollout metrics; the requirements are listed in Supplementary Note S5.
+
+\section{Conclusion}
+The available liquid-bridge cases show strong velocity amplification and neck thinning at higher aspect ratios, most clearly for $\epsilon=0.02$. A conditional fit to three near-transition points gives $\widehat\beta=2.1086$ at $\Lambda_c=7.30$, but sensitivity to the assumed critical point prevents interpreting this as a universal exponent. The manuscript also sets out a POD-based variational latent-propagation workflow and records a previously reported 51\% reduction in MSE relative to a classical latent model. That comparison remains a reported benchmark pending fuller protocol disclosure. A separate two-qubit circuit is provided as an explicit reference architecture, not as the source of the historical result. These findings motivate a more fully documented comparison of reduced-order classical and quantum-inspired propagators for nonlinear interfacial flows.
+
+\section*{Data and code availability}
+The case-level master dataset and scaling sensitivity values used in this manuscript are included in the accompanying source package. The supplied materials state that Basilisk scripts, reduced-order modelling code and the Qiskit implementation are available from the author upon reasonable request. The raw time series underlying the 57,893-row diagnostics and the complete original benchmark prediction arrays were not included in the material used for this revision. These limitations should be resolved before or during journal review where the original records can be recovered.
+
+\section*{Competing interests}
+The author declares no competing interests.
+
+\section*{Acknowledgements}
+The author acknowledges the Basilisk and Qiskit communities. Institutional, supervisory and funding acknowledgements should be completed as applicable before submission.
+
+\begin{thebibliography}{99}
+
+\bibitem{Rayleigh1878}
+Lord Rayleigh, On the instability of jets,
+\textit{Proc. Lond. Math. Soc.} \textbf{s1-10}, 4--13 (1878).
+https://doi.org/10.1112/plms/s1-10.1.4
+
+\bibitem{Plateau1873}
+J. Plateau,
+\textit{Statique expérimentale et théorique des liquides soumis aux seules forces moléculaires}
+(Gauthier-Villars, Paris, 1873).
+
+\bibitem{Eggers1993}
+J. Eggers, Universal pinching of 3D axisymmetric free-surface flow,
+\textit{Phys. Rev. Lett.} \textbf{71}, 3458--3460 (1993).
+https://doi.org/10.1103/PhysRevLett.71.3458
+
+\bibitem{EggersVillermaux2008}
+J. Eggers and E. Villermaux, Physics of liquid jets,
+\textit{Rep. Prog. Phys.} \textbf{71}, 036601 (2008).
+https://doi.org/10.1088/0034-4885/71/3/036601
+
+\bibitem{Eggers1997}
+J. Eggers, Nonlinear dynamics and breakup of free-surface flows,
+\textit{Rev. Mod. Phys.} \textbf{69}, 865--929 (1997).
+https://doi.org/10.1103/RevModPhys.69.865
+
+\bibitem{Popinet2009}
+S. Popinet, An accurate adaptive solver for surface-tension-driven interfacial flows,
+\textit{J. Comput. Phys.} \textbf{228}, 5838--5866 (2009).
+https://doi.org/10.1016/j.jcp.2009.04.042
+
+\bibitem{Popinet2018}
+S. Popinet, Numerical models of surface tension,
+\textit{Annu. Rev. Fluid Mech.} \textbf{50}, 49--75 (2018).
+https://doi.org/10.1146/annurev-fluid-122316-045034
+
+\bibitem{Holmes2012}
+P. Holmes, J. L. Lumley, G. Berkooz and C. W. Rowley,
+\textit{Turbulence, Coherent Structures, Dynamical Systems and Symmetry},
+2nd ed. (Cambridge University Press, Cambridge, 2012).
+https://doi.org/10.1017/CBO9780511919701
+
+\bibitem{RowleyDawson2017}
+C. W. Rowley and S. T. M. Dawson, Model reduction for flow analysis and control,
+\textit{Annu. Rev. Fluid Mech.} \textbf{49}, 387--417 (2017).
+https://doi.org/10.1146/annurev-fluid-010816-060042
+
+\bibitem{Cerezo2021}
+M. Cerezo \textit{et al.}, Variational quantum algorithms,
+\textit{Nat. Rev. Phys.} \textbf{3}, 625--644 (2021).
+https://doi.org/10.1038/s42254-021-00348-9
+
+\bibitem{Benedetti2019}
+M. Benedetti, E. Lloyd, S. Sack and M. Fiorentini,
+Parameterized quantum circuits as machine learning models,
+\textit{Quantum Sci. Technol.} \textbf{4}, 043001 (2019).
+https://doi.org/10.1088/2058-9565/ab4eb5
+
+\bibitem{Biamonte2017}
+J. Biamonte \textit{et al.}, Quantum machine learning,
+\textit{Nature} \textbf{549}, 195--202 (2017).
+https://doi.org/10.1038/nature23474
+
+\bibitem{Brackbill1992}
+J. U. Brackbill, D. B. Kothe and C. Zemach,
+A continuum method for modeling surface tension,
+\textit{J. Comput. Phys.} \textbf{100}, 335--354 (1992).
+https://doi.org/10.1016/0021-9991(92)90240-Y
+
+\bibitem{ProsperettiTryggvason2007}
+A. Prosperetti and G. Tryggvason (eds.),
+\textit{Computational Methods for Multiphase Flow}
+(Cambridge University Press, Cambridge, 2007).
+https://doi.org/10.1017/CBO9780511607486
+
+\bibitem{Meseguer1995}
+J. Meseguer, L. A. Slobozhanin and J. M. Perales,
+A review on the stability of liquid bridges,
+\textit{Adv. Space Res.} \textbf{16}, 5--14 (1995).
+https://doi.org/10.1016/0273-1177(95)00126-Y
+
+\bibitem{BruntonKutz2019}
+S. L. Brunton and J. N. Kutz,
+\textit{Data-Driven Science and Engineering: Machine Learning,
+	Dynamical Systems, and Control}
+(Cambridge University Press, Cambridge, 2019).
+https://doi.org/10.1017/9781108380690
+
+\end{thebibliography}
+\end{document}

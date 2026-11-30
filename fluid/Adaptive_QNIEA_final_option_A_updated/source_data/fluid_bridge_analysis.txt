@@ -1,0 +1,55 @@
+
+Fluid Bridge Scaling Analysis
+=============================
+
+Dataset size:
+- Rows: 57893
+
+Key observations:
+- Maximum velocity: 0.688608
+- Time of maximum velocity: 0.583167
+
+Interpretation:
+The dataset shows three clear dynamical regimes:
+
+1. Initial transient growth
+   Velocity rapidly rises from zero due to instability amplification.
+
+2. Nonlinear evolution
+   The bridge enters a fluctuating nonlinear regime where velocity and
+   radius interact strongly.
+
+3. Saturation / stabilization
+   The instability does not diverge explosively; instead it saturates,
+   suggesting finite-size nonlinear stabilization.
+
+Scaling test:
+A diagnostic quantity v*sqrt(R) was computed to test the proposed
+capillary-inertial scaling:
+
+    U_max ~ sqrt(sigma/(rho*R)) * Phi(L/R)
+
+If this scaling is correct, then v*sqrt(R) should remain approximately
+bounded over time for fixed material parameters.
+
+Results:
+- Mean[v*sqrt(R)] = 0.072996
+- Std[v*sqrt(R)]  = 0.047148
+
+Conclusion:
+The data is consistent with a capillary-inertial velocity scale.
+However, a full extraction of Phi(L/R) requires multiple simulations
+with different aspect ratios L/R.
+
+Most important result:
+The dynamics exhibit a nonlinear velocity peak followed by saturation,
+which suggests a possible critical transition regime rather than purely
+linear Rayleigh-Plateau breakup physics.
+
+Potential publishable direction:
+Derive an empirical form for Phi(L/R) and identify whether the velocity
+near criticality follows:
+
+    U_max ~ (L/R - (L/R)_c)^beta
+
+A nonclassical exponent beta would constitute a strong novelty claim.

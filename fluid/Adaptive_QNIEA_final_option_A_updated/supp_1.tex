@@ -1,0 +1,464 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,amssymb,bm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{siunitx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{float}
+\graphicspath{{figures/}}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue}
+\sisetup{detect-all}
+\setlength{\parskip}{0.25em}
+\setlength{\parindent}{1.1em}
+\renewcommand{\arraystretch}{1.12}
+\title{\bfseries Supplementary Information for\\Quantum Latent Dynamics of Multiscale Capillary Breakup with Adaptive-QNIEA}
+\author{Kantipudi Charan Sai Sree}
+\date{}
+\begin{document}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\maketitle
+
+\noindent This document contains derivations and supporting figures that are not required for following the main argument. Equation and figure references are local to this Supplementary Information. References [1--16] use the same numbering and bibliographic details as the main manuscript.
+
+\section*{Supplementary Note S1. Governing scales and linear reference criterion}
+\label{sec:si_scales}
+For an incompressible Newtonian liquid, the mass and momentum balances are
+\[
+\nabla\cdot\bm u=0,\qquad
+\rho\left(\frac{\partial\bm u}{\partial t}+\bm u\cdot\nabla\bm u\right)
+=-\nabla p+\mu\nabla^2\bm u+\bm f_\sigma.
+\]
+With the continuum-surface-force representation, $\bm f_\sigma=\sigma\kappa\delta_\Gamma\bm n$. The normal-stress jump at a static interface is the Young--Laplace relation
+\begin{equation}
+\Delta p=\sigma\kappa.
+\end{equation}
+For an axisymmetric interface $r=r(z,t)$, one signed-curvature convention is
+\begin{equation}
+\kappa=\frac{1}{r\sqrt{1+r_z^2}}-\frac{r_{zz}}{(1+r_z^2)^{3/2}}.
+\end{equation}
+Changing the orientation of the interface normal changes the sign of $\kappa$; the stress convention must remain consistent \citep{Brackbill1992,Popinet2009,ProsperettiTryggvason2007}.
+
+A characteristic capillary pressure at radius $R_0$ scales as $\Delta p_\sigma\sim\sigma/R_0$, giving a pressure-gradient scale $\sigma/R_0^2$. Balancing this with inertia, $\rho U^2/R_0$, gives
+\begin{equation}
+U_{ci}\sim\left(\frac{\sigma}{\rho R_0}\right)^{1/2},\qquad
+ t_{ci}\sim\frac{R_0}{U_{ci}}=\left(\frac{\rho R_0^3}{\sigma}\right)^{1/2}.
+\end{equation}
+For a viscous--capillary balance, $\mu U_\nu/R_0\sim\sigma/R_0$, so
+\begin{equation}
+U_\nu\sim\frac{\sigma}{\mu},\qquad t_\nu\sim\frac{\mu R_0}{\sigma}.
+\end{equation}
+The Ohnesorge, capillary Reynolds and capillary-inertial Weber numbers are
+\begin{equation}
+Oh=\frac{\mu}{\sqrt{\rho\sigma R_0}},\qquad
+Re_{ci}=\frac{\rho U_{ci}R_0}{\mu}=Oh^{-1},\qquad
+We_{ci}=\frac{\rho U_{ci}^2R_0}{\sigma}=1.
+\end{equation}
+Using $R_0$, $t_{ci}$, $U_{ci}$ and $\sigma/R_0$ to nondimensionalize position, time, velocity and pressure yields
+\begin{equation}
+\nabla^*\cdot\bm u^*=0,\qquad
+\frac{\partial\bm u^*}{\partial t^*}+\bm u^*\cdot\nabla^*\bm u^*
+=-\nabla^*p^*+Oh\nabla^{*2}\bm u^*+\bm f_\sigma^*.
+\end{equation}
+The capillary force $\bm f_\sigma^*$ is scaled consistently with the momentum equation. These balances provide characteristic scales; they are not measured material parameters for the case-level dataset in the main manuscript.
+
+For an ideal infinitely long cylindrical column, the Rayleigh--Plateau criterion for axisymmetric disturbances is $kR_0<1$, or equivalently $\lambda/R_0>2\pi$ \citep{Rayleigh1878,Plateau1873}. This criterion is a linear reference for an ideal cylinder. It is not interchangeable with the finite-bridge empirical transition near $\Lambda\simeq7.3$ discussed in the main text \citep{Meseguer1995}.
+
+\section*{Supplementary Note S2. Energetic and geometric derivations}
+\label{sec:si_energy}
+\subsection*{S2.1 Idealized energy estimate}
+For a cylindrical bridge of radius $R$ and length $L$, the liquid volume is approximated by $V\simeq\pi R^2L$. If the bridge is extended by $\Delta L$, the increase in lateral area is approximated as $\Delta A\simeq2\pi R\Delta L$. The corresponding surface-energy increment is
+\begin{equation}
+\Delta E_\sigma\simeq\sigma\Delta A=2\pi\sigma R\Delta L.
+\end{equation}
+The characteristic kinetic energy is
+\begin{equation}
+E_k\simeq\frac12\rho U^2V=\frac12\rho U^2\pi R^2L.
+\end{equation}
+Introducing an energy-conversion efficiency $0<\eta_E\leq1$ and imposing $\eta_E E_k\geq\Delta E_\sigma$ gives
+\begin{equation}
+\eta_E\left(\frac12\rho U^2\pi R^2L\right)\geq2\pi\sigma R\Delta L.
+\end{equation}
+For the particular estimate $\Delta L=L$, cancellation of the common factors gives
+\begin{equation}
+U^2\geq\frac{4\sigma}{\eta_E\rho R},\qquad
+U_E\geq2\left(\frac{\sigma}{\eta_E\rho R}\right)^{1/2}.
+\end{equation}
+At $\eta_E=1$, this becomes $U_E\geq2(\sigma/\rho R)^{1/2}$. This is an idealized energetic estimate, not a universal breakup criterion. It assumes a cylindrical geometry and a specified extension; the actual energy budget also depends on the final interface shape, viscous dissipation, kinetic-energy redistribution and boundary conditions.
+
+\subsection*{S2.2 Uniform-cylinder volume conservation}
+For an idealized axisymmetric bridge with constant liquid volume,
+\begin{equation}
+V=\pi R(t)^2L(t)=\pi R_0^2L_0.
+\end{equation}
+Assuming a constant axial stretching speed $U$, $L(t)=L_0+Ut$. Substitution into the volume constraint gives
+\begin{equation}
+R(t)=R_0\left(1+\frac{Ut}{L_0}\right)^{-1/2}.
+\end{equation}
+The capillary-pressure scale consequently varies as
+\begin{equation}
+p_\sigma(t)\sim\frac{\sigma}{R(t)}
+=\frac{\sigma}{R_0}\left(1+\frac{Ut}{L_0}\right)^{1/2}.
+\end{equation}
+The instantaneous stretching rate and associated stretching time are
+\begin{equation}
+\dot\gamma(t)=\frac{1}{L(t)}\frac{dL}{dt}=\frac{U}{L_0+Ut},\qquad
+ t_s(t)=\dot\gamma(t)^{-1}=\frac{L_0+Ut}{U}.
+\end{equation}
+These expressions describe a uniform-cylinder approximation. They do not resolve the spatially varying neck curvature of a real thinning bridge.
+
+\section*{Supplementary Note S3. Model-dependent dynamic thresholds and timescale ratios}
+\label{sec:si_thresholds}
+For an inertia-dominated bridge, the capillary--inertial response time at instantaneous radius $R$ is $\tau_i=(\rho R^3/\sigma)^{1/2}$. The stretching velocity over axial length $L$ during this time is estimated as $U_{\mathrm{stretch},i}\sim L/\tau_i$. Matching this estimate to the idealized energy velocity at unit conversion efficiency, $2(\sigma/\rho R)^{1/2}$, gives
+\begin{equation}
+\left(\frac{L}{R}\right)_i\sim2.
+\end{equation}
+This is a model-dependent matching estimate, not the Rayleigh--Plateau criterion or a measured stability boundary.
+
+For a viscosity-dominated bridge, the viscous--capillary time is $\tau_\nu=\mu R/\sigma$. Matching $L/\tau_\nu$ to the same idealized energy velocity gives
+\begin{equation}
+\left(\frac{L}{R}\right)_\nu\sim2\frac{\mu}{\sqrt{\rho\sigma R}}=2Oh_R,
+\qquad Oh_R=\frac{\mu}{\sqrt{\rho\sigma R}}.
+\end{equation}
+Comparing the two characteristic times gives
+\begin{equation}
+\frac{\tau_\nu}{\tau_i}=Oh_R.
+\end{equation}
+Thus $Oh_R\sim1$ marks comparable viscous and inertial-capillary timescales. It does not, by itself, identify a bifurcation or a universal breakup boundary. The same conclusion follows by equating the two model-dependent estimates in (15) and (16), but that algebraic agreement does not add independent stability evidence.
+
+The ratio of imposed stretching time to the natural capillary response time can be written
+\begin{equation}
+\Pi_i=\frac{t_s}{\tau_i}=\frac{L}{U\tau_i},\qquad
+\Pi_\nu=\frac{t_s}{\tau_\nu}=\frac{L}{U\tau_\nu}.
+\end{equation}
+These ratios compare timescales only. Whether a bridge breaks also depends on the initial interface profile, perturbation spectrum, boundary conditions, viscous dissipation and nonlinear evolution.
+
+\section*{Supplementary Note S4. POD and quantum-latent formulation}
+\label{sec:si_quantum}
+Let the spatial snapshots be columns of $\bm Q=[\bm q_1,\ldots,\bm q_N]$, with temporal mean $\bar{\bm q}=N^{-1}\sum_j\bm q_j$. The centered matrix is $\bm X=[\bm q_1-\bar{\bm q},\ldots,\bm q_N-\bar{\bm q}]$. Its singular value decomposition is
+\begin{equation}
+\bm X=\bm U\bm\Sigma\bm V^{\mathsf T},\qquad
+\bm\Phi_r=[\bm u_1,\ldots,\bm u_r].
+\end{equation}
+The latent coordinates and reconstruction are
+\begin{equation}
+\bm z_j=\bm\Phi_r^{\mathsf T}(\bm q_j-\bar{\bm q}),\qquad
+\widehat{\bm q}_j=\bar{\bm q}+\bm\Phi_r\bm z_j.
+\end{equation}
+The retained snapshot energy is $E_r=\sum_{k=1}^r s_k^2/\sum_k s_k^2$. It measures compression of the snapshots, not the temporal prediction accuracy of a latent propagator.
+
+A generic latent propagation map has the form
+\begin{equation}
+\bm z_{n+1}=\mathcal F(\bm z_n;\bm\theta).
+\end{equation}
+For a small state error $\bm e_n$, a first-order expansion gives
+\begin{equation}
+\bm e_{n+1}\approx\bm J_{\mathcal F}(\bm z_n)\bm e_n+\bm\xi_n,
+\qquad
+\|\bm e_{n+1}\|_2\lesssim\|\bm J_{\mathcal F}(\bm z_n)\|_2\|\bm e_n\|_2+\|\bm\xi_n\|_2,
+\end{equation}
+where $\bm\xi_n$ collects local model and numerical errors. Accurate POD reconstruction alone therefore does not ensure stable multi-step prediction.
+
+For normalized latent input $\widetilde{\bm z}=(\widetilde z_0,\widetilde z_1)^{\mathsf T}$, the explicit two-qubit reference circuit in the source package uses
+\begin{equation}
+E(\widetilde{\bm z})=\bigotimes_{j=0}^{1}R_z\!\left(\frac{\pi\widetilde z_j}{2}\right)R_y(\pi\widetilde z_j),\qquad
+|\psi_{\mathrm{enc}}\rangle=E(\widetilde{\bm z})|00\rangle.
+\end{equation}
+Each of two variational layers applies $R_y$ and $R_z$ rotations to each qubit followed by the two directed CNOT operations. In the notation of the implementation,
+\begin{equation}
+V_\ell(\bm\theta_\ell)=\mathrm{CX}_{1\to0}\,\mathrm{CX}_{0\to1}
+\left[\bigotimes_{j=0}^{1}R_z(\theta_{\ell,j,2})R_y(\theta_{\ell,j,1})\right],\qquad
+U(\bm\theta)=V_2V_1.
+\end{equation}
+The output features are the four Pauli expectations
+\begin{equation}
+\bm m(\widetilde{\bm z};\bm\theta)=
+\begin{bmatrix}
+\langle Z_0\rangle&\langle Z_1\rangle&\langle X_0\rangle&\langle X_1\rangle
+\end{bmatrix}^{\mathsf T},\qquad
+\widehat{\widetilde{\bm z}}_{n+1}=\bm W^{\mathsf T}\bm m+\bm b,
+\end{equation}
+where $\bm W\in\mathbb R^{4\times2}$ and $\bm b\in\mathbb R^2$. The eight circuit angles, eight readout weights and two biases give 18 trainable real parameters. The reference code uses exact statevector expectation values and the classical COBYLA optimizer. It is therefore a noiseless classical simulation of a parameterized quantum circuit, not execution on quantum hardware.
+
+For standardized training pairs, the reference objective is
+\begin{equation}
+\mathcal L_{\mathrm{train}}=\frac{1}{|\mathcal T|}\sum_{i\in\mathcal T}
+\left\|\widehat{\widetilde{\bm z}}_{i+1}-\widetilde{\bm z}_{i+1}\right\|_2^2.
+\end{equation}
+The map can be iterated for multi-step prediction, and the POD decoder maps the predicted coordinates back to physical space. A physical-space normalized error on validation indices $\mathcal V$ is
+\begin{equation}
+E_{\mathrm{phys}}=\frac{\sum_{i\in\mathcal V}\|\widehat{\bm q}_i-\bm q_i\|_2^2}
+{\sum_{i\in\mathcal V}\|\bm q_i-\bar{\bm q}\|_2^2}.
+\end{equation}
+The minimal circuit predicts two latent coordinates. If the retained POD rank is greater than two, the model must be extended or a separate projection must be justified and validated; modes must not be silently discarded.
+
+\section*{Supplementary Note S5. Reproducibility checklist and scope of the benchmark}
+\label{sec:si_repro}
+The supplied files document a case-level dataset, analysis summaries, a proposed two-qubit reference implementation and a historical MSE comparison. The following items were not all available in the material used to prepare this revision and should be supplied where the original records exist:
+\begin{itemize}
+\item Basilisk source files, physical parameters, domain dimensions, boundary conditions, initial bridge profile, perturbation modes and phases;
+\item mesh-refinement criteria, maximum refinement level, time-step control, solver tolerances and grid/time-step convergence results;
+\item raw simulation outputs and extraction scripts for $U_{\max}$, $R_{\min}$, breakup time and the reported temporal trajectory;
+\item POD snapshot selection, centering and normalization, retained rank, singular values and retained energy;
+\item historical classical and quantum model definitions, train/test partition, optimizer settings, random seeds and machine-readable predictions;
+\item repeated-run statistics, matched tuning budgets and physical-space rollout errors.
+\end{itemize}
+
+The historical benchmark values are $\mathrm{MSE}_{C}\approx1.295\times10^{-3}$ and $\mathrm{MSE}_{Q}\approx6.34\times10^{-4}$. Their arithmetic relative reduction is approximately 51.0\%. The supplied package does not include sufficient information to independently reconstruct that historical comparison. The new two-qubit implementation is separate: the package's preliminary report describes only six transitions, a four/two training-test split and unsuccessful optimization. Its output must not be used to validate, replace or explain the historical 51\% result. For temporal prediction, splits should be made by trajectory or contiguous future intervals rather than randomly mixing adjacent snapshots.
+
+\section*{Supplementary Note S6. Additional figures}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{fig01_bridge_geometry}
+\caption{Bridge geometry and notation. The perturbed profile is illustrative and is not a simulation snapshot.}
+\label{fig:si_geometry}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{fig06_necking_stages}
+\caption{Conceptual stages of neck thinning. This schematic is not extracted from a computed time sequence.}
+\label{fig:si_necking}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig07_velocity_scaling_diagnostics}
+\caption{Source-provided temporal diagnostics: velocity evolution and the $v\sqrt R$ diagnostic. The raw time-series file was not available for independent regeneration of these traces.}
+\label{fig:si_temporal}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{fig08_bridge_radius_dynamics}
+\caption{Source-provided bridge-radius/interface-variable trace. The raw trajectory was not available for independent reconstruction.}
+\label{fig:si_radius}
+\end{figure}
+
+\section*{Supplementary Note S7. Software package and code organization}
+\label{sec:si_software}
+
+The accompanying computational package contains analysis data, figures, a proposed two-qubit Adaptive-QNIEA implementation and utilities for inspecting that circuit. The Python programs in this package should not be interpreted as the original Basilisk solver or as a complete reconstruction of the historical benchmark. In particular, the proposed two-qubit implementation is a separately specified reference model; it is not identified as the implementation that produced the previously reported 51\% MSE reduction.
+
+\subsection*{S7.1 Python source files}
+
+\begin{description}
+\item[\texttt{adaptive\_qniea\_proposed.py} (package root).] This is the command-line training script for the proposed two-qubit latent propagator. It reads a CSV containing \texttt{z0}, \texttt{z1}, \texttt{next\_z0} and \texttt{next\_z1}; optionally, a grouping column can be supplied for a trajectory-wise split. The script standardizes inputs and targets using training-partition statistics, maps the normalized inputs to circuit angles, constructs exact statevector expectation values, and jointly optimizes the circuit angles and affine readout with COBYLA. It writes a JSON report, held-out predictions and a NumPy parameter array. The script requires actual two-coordinate latent transitions for a physically meaningful temporal-prediction experiment.
+
+\item[\texttt{qiskit\_codes/adaptive\_qniea\_proposed.py}.] This is an expanded command-line implementation of the same proposed architecture. In addition to accepting latent-transition columns, this version contains a compatibility path for a physical summary table with columns \texttt{LR}, \texttt{Umax} and \texttt{Rmin}. In that path it forms consecutive-row transitions ordered by aspect ratio. Such rows are not time-resolved POD transitions; the resulting run is a code-execution/debugging demonstration and must not be described as temporal validation of the fluid dynamics.
+
+\item[\texttt{qiskit\_codes/quantum\_latent\_propagator.py}.] This file exposes the proposed two-input/two-output model as an importable Python class, \texttt{QuantumLatentPropagator}. It provides circuit construction, exact expectation-value features, fitting and prediction methods, allowing the model to be called from another Python workflow without using the command-line interface.
+
+\item[\texttt{qiskit\_codes/qiskit\_circuit\_demo.py}.] This is a standalone circuit-inspection program. It builds the two-qubit encoding and variational layers, prints and saves a circuit diagram, and evaluates the four Pauli expectation values. If Qiskit Aer is installed, it also demonstrates finite-shot estimates in separate measurement bases. This demonstration is not the training script and does not produce the historical benchmark.
+\end{description}
+
+\subsection*{S7.2 Data, configuration and output files}
+
+\begin{description}
+\item[\texttt{source\_data/final\_master\_dataset.xlsx} and \texttt{source\_data/transition\_summary.csv}.] These are the supplied case-level data products used for the tabulated simulation summary and associated analysis. They are not a substitute for the full spatial Basilisk snapshots or a time-indexed POD trajectory.
+
+\item[\texttt{source\_data/beta\_fit\_results.csv}.] This file records the supplied scaling-fit and critical-point sensitivity results used in the manuscript.
+
+\item[\texttt{source\_data/fluid\_bridge\_analysis.txt}.] This is a text summary of the supplied temporal diagnostic statistics, including the reported row count, peak-velocity time and summary statistics of the $v\sqrt{R}$ diagnostic. It is a summary, not the underlying raw time-series file.
+
+\item[\texttt{source\_data/latent\_transition\_template.csv}.] This is an empty schema template. Its columns are \texttt{z0,z1,next\_z0,next\_z1,trajectory\_id}. It specifies the input format expected for a trajectory-aware latent-transition experiment; it does not contain measured transitions.
+
+\item[\texttt{qiskit\_codes/adaptive\_qniea\_proposed\_results/report.json}.] This records the preliminary execution of the proposed architecture included in the package. It reports six rows, a four/two training--test split, an unsuccessful COBYLA termination and a large standardized test error. The input observations in this run were ordered by aspect ratio, not by time. The report explicitly marks the run as a debugging test and not the historical 51\% benchmark.
+
+\item[\texttt{test\_predictions.csv} and \texttt{trained\_parameters.npy}.] These are the predictions and parameter vector written by that preliminary proposed-architecture run. They document the run; they do not establish generalization or validate the historical benchmark.
+
+\item[\texttt{requirements.txt} and \texttt{qiskit\_codes/requirements-qiskit.txt}.] These list the Python dependencies. The second additionally includes Qiskit Aer and Matplotlib for the optional finite-shot circuit demonstration and circuit rendering.
+\end{description}
+
+\subsection*{S7.3 Representative implementation steps}
+
+The following excerpts reproduce the operations used by the proposed reference implementation. The encoding applies one pair of data-dependent rotations to each qubit; each variational layer applies trainable single-qubit rotations followed by two directed controlled-NOT gates:
+
+\begin{verbatim}
+for q in range(N_QUBITS):
+    qc.ry(np.pi * x[q], q)
+    qc.rz(0.5 * np.pi * x[q], q)
+
+p = 0
+for _layer in range(N_LAYERS):
+    for q in range(N_QUBITS):
+        qc.ry(theta[p], q); p += 1
+        qc.rz(theta[p], q); p += 1
+    qc.cx(0, 1)
+    qc.cx(1, 0)
+\end{verbatim}
+
+The four measured features are the single-qubit Pauli expectations $\langle Z_0\rangle$, $\langle Z_1\rangle$, $\langle X_0\rangle$ and $\langle X_1\rangle$. The affine readout maps these features to the two predicted latent coordinates. The training objective implemented in the script is the mean squared error on standardized training targets:
+
+\begin{verbatim}
+def objective(params):
+    yp = predict(Xtr, params)
+    return float(np.mean((yp - Ytr) ** 2))
+
+result = minimize(
+    objective, p0, method="COBYLA",
+    options={"maxiter": args.maxiter,
+             "rhobeg": 0.3, "tol": 1e-5}
+)
+\end{verbatim}
+
+These excerpts describe the proposed reference code as supplied. They do not describe or replace the implementation details of the separate historical benchmark.
+
+\section*{Supplementary Note S8. End-to-end methodology and computational flow}
+\label{sec:si_flow}
+
+Figure~\ref{fig:si_method_flow} presents the high-level reduced-order comparison workflow. The expanded flow below separates the fluid-data pathway from the two latent-propagation alternatives and identifies the evaluation stage. It is a methodological map of the workflow described in the manuscript and package; it does not imply that unavailable raw snapshots or the historical benchmark have been regenerated in this revision.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{fig05_method_workflow}
+\caption{Reduced-order comparison workflow supplied with the computational package. Basilisk flow fields are assembled into snapshots, compressed by POD/SVD, and propagated using either a classical map or a variational circuit before decoding. A meaningful comparison requires matched latent dimensions, data partitions, normalization and error metrics.}
+\label{fig:si_method_flow}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\setlength{\fboxsep}{7pt}
+\begin{minipage}{0.88\linewidth}
+\centering
+\fbox{\parbox{0.88\linewidth}{\centering\textbf{1. Fluid simulation and data extraction}\\[2pt]Axisymmetric Basilisk calculations; export spatial snapshots and case-level observables}}
+
+\vspace{4pt}$\Downarrow$
+
+\fbox{\parbox{0.88\linewidth}{\centering\textbf{2. Snapshot preparation}\\[2pt]Arrange snapshots consistently in space and time; subtract the temporal mean}}
+
+\vspace{4pt}$\Downarrow$
+
+\fbox{\parbox{0.88\linewidth}{\centering\textbf{3. POD / singular-value decomposition}\\[2pt]Compute retained modes, latent coordinates and reconstruction diagnostics}}
+
+\vspace{4pt}$\Downarrow$
+
+\fbox{\parbox{0.88\linewidth}{\centering\textbf{4. Training and test partition}\\[2pt]Keep chronological order or hold out complete trajectories; fit scaling on training data only}}
+
+\vspace{5pt}
+\begin{minipage}{0.46\linewidth}
+\centering
+\fbox{\parbox{0.94\linewidth}{\centering\textbf{5A. Classical baseline}\\[2pt]Fit a classical latent map on the training transitions}}
+\end{minipage}\hfill
+\begin{minipage}{0.46\linewidth}
+\centering
+\fbox{\parbox{0.94\linewidth}{\centering\textbf{5B. Adaptive-QNIEA}\\[2pt]Encode latent inputs; apply variational layers; evaluate observables; train readout}}
+\end{minipage}
+
+\vspace{5pt}$\searrow\hspace{4.5cm}\swarrow$
+
+\fbox{\parbox{0.88\linewidth}{\centering\textbf{6. Matched evaluation}\\[2pt]Compare held-out latent error and decoded physical-space error using the same split and metric}}
+
+\vspace{4pt}$\Downarrow$
+
+\fbox{\parbox{0.88\linewidth}{\centering\textbf{7. Reproducibility record}\\[2pt]Save configurations, random seeds, scalers, predictions, trained parameters, software versions and run reports}}
+\end{minipage}
+\caption{Expanded methodology and reproducibility flow. The classical and quantum branches are compared only when they use matched inputs, partitions, preprocessing and evaluation metrics.}
+\label{fig:si_expanded_flow}
+\end{figure}
+
+The available package contains the case-level summaries and the proposed quantum reference implementation. It does not contain the original Basilisk source files, full spatial snapshot sequence or complete historical benchmark prediction arrays. Consequently, the first three stages and the historical comparison are described at the level supported by the supplied records; the flowchart should not be read as a claim that every stage was rerun from raw CFD data during preparation of this Supplementary Information.
+
+\section*{Supplementary Note S9. Reproducibility and execution protocol}
+\label{sec:si_protocol}
+
+\subsection*{S9.1 Environment and installation}
+
+The proposed reference implementation uses Python with NumPy, SciPy, pandas and Qiskit. The optional circuit demonstration additionally uses Qiskit Aer and Matplotlib. From the package root, the listed dependencies can be installed with:
+
+\begin{verbatim}
+python -m pip install -r requirements.txt
+\end{verbatim}
+
+For the optional circuit demonstration, install the additional dependencies listed in \url{qiskit_codes/requirements-qiskit.txt}. Exact package versions should be recorded from the environment used for a reported run; the requirements files specify minimum versions rather than a fully locked environment.
+
+\subsection*{S9.2 Input data requirements}
+
+For a latent temporal-prediction experiment, each row must represent one actual one-step transition between consecutive latent states. The required columns are:
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Column & Meaning\\
+\midrule
+\texttt{z0}, \texttt{z1} & Two latent coordinates at the current time\\
+\texttt{next\_z0}, \texttt{next\_z1} & Corresponding coordinates at the next time step\\
+\texttt{trajectory\_id} & Optional identifier for the source trajectory\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Rows must be ordered consistently with the time sequence. If multiple independent trajectories are available, the trajectory identifier should be used to keep complete trajectories out of the training partition. The package's six-row debugging report is not a suitable validation dataset: it was generated from case-summary values ordered by aspect ratio and does not represent time-indexed POD transitions.
+
+\subsection*{S9.3 Example execution}
+
+The command below illustrates the interface of the root-level proposed-architecture script. The input filename is a placeholder and must be replaced by an actual CSV of POD latent transitions:
+
+\begin{verbatim}
+python adaptive_qniea_proposed.py \\
+  --data path/to/latent_transitions.csv \\
+  --test-fraction 0.2 \\
+  --maxiter 300 \\
+  --seed 7 \\
+  --output adaptive_qniea_proposed_results
+\end{verbatim}
+
+When a suitable trajectory identifier is present, the optional group-column argument can be supplied as \texttt{--group-column trajectory\_id}. The script writes \texttt{report.json}, \texttt{test\_predictions.csv} and \texttt{trained\_parameters.npy} in the output directory. The report records the split sizes, model dimensions, optimizer status, standardization parameters and standardized training/test MSE values. The reported error is in standardized target coordinates; it should not be compared directly with another study's MSE unless the target scaling and evaluation protocol are identical.
+
+The standalone circuit demonstration can be run using:
+
+\begin{verbatim}
+python qiskit_codes/qiskit_circuit_demo.py \\
+  --z0 0.2 --z1 -0.35 --shots 8192 --seed 7
+\end{verbatim}
+
+This command inspects the proposed circuit and, when Qiskit Aer is installed, estimates expectation values using finite shots. It is not a training or validation run.
+
+\subsection*{S9.4 Minimum run record}
+
+For each new computational experiment, the following information should be retained with the outputs:
+\begin{enumerate}
+\item source-data filename, checksum or version, number of snapshots and number of transitions;
+\item spatial discretization and snapshot ordering, including the trajectory identifiers and time-step interval;
+\item POD centering convention, retained rank, singular values, retained-energy fraction and normalization;
+\item exact train/test indices or held-out trajectory identifiers, plus all training-only scaling parameters;
+\item circuit layout, number of qubits and layers, observable definitions, optimizer, stopping settings, initialization seed and simulator/backend;
+\item classical baseline architecture and tuning procedure, using the same partition, input dimension, preprocessing and objective;
+\item training and test errors, decoded physical-space rollout errors, prediction files, trained parameters and optimizer termination status;
+\item Python and package versions, execution platform and command line used to launch the run.
+\end{enumerate}
+
+For a fair comparison, the classical and variational models must be evaluated on identical held-out transitions with identical target definitions and scaling. Where temporal dependence is present, randomly mixing adjacent time points between training and test sets should be avoided. Repeated initializations should be reported when the optimizer or parameter initialization can materially affect the result.
+
+\subsection*{S9.5 Scope of the present reproducibility record}
+
+The package provides source code for the proposed two-qubit reference architecture, its demonstration utility, the supplied case-level tables and selected analysis outputs. The historical 51\% MSE reduction remains a separate reported benchmark, as described in the main manuscript and Supplementary Note S5. The proposed-architecture debug report is not evidence for that historical result. The complete Basilisk simulation inputs and outputs, raw temporal trajectory and original historical benchmark predictions are not contained in the package examined here. These distinctions define the scope of what can be rerun from the present archive; they do not alter the reported status of experiments performed previously by the authors.
+
+
+\section*{References}
+\begin{thebibliography}{99}
+\bibitem{Rayleigh1878} Lord Rayleigh, On the instability of jets, \textit{Proc. Lond. Math. Soc.} \textbf{10}, 4--13 (1878).
+\bibitem{Plateau1873} J. Plateau, \textit{Statique expérimentale et théorique des liquides soumis aux seules forces moléculaires} (Gauthier-Villars, Paris, 1873).
+\bibitem{Eggers1993} J. Eggers, Universal pinching of 3D axisymmetric free-surface flow, \textit{Phys. Rev. Lett.} \textbf{71}, 3458--3460 (1993).
+\bibitem{EggersVillermaux2008} J. Eggers and E. Villermaux, Physics of liquid jets, \textit{Rep. Prog. Phys.} \textbf{71}, 036601 (2008).
+\bibitem{Eggers1997} J. Eggers, Nonlinear dynamics and breakup of free-surface flows, \textit{Rev. Mod. Phys.} \textbf{69}, 865--929 (1997).
+\bibitem{Popinet2009} S. Popinet, An accurate adaptive solver for surface-tension-driven interfacial flows, \textit{J. Comput. Phys.} \textbf{228}, 5838--5866 (2009).
+\bibitem{Popinet2018} S. Popinet, Numerical models of surface tension, \textit{Annu. Rev. Fluid Mech.} \textbf{50}, 49--75 (2018).
+\bibitem{Holmes2012} P. Holmes, J. L. Lumley, G. Berkooz and C. W. Rowley, \textit{Turbulence, Coherent Structures, Dynamical Systems and Symmetry} (Cambridge University Press, 2012).
+\bibitem{RowleyDawson2017} C. W. Rowley and S. T. M. Dawson, Model reduction for flow analysis and control, \textit{Annu. Rev. Fluid Mech.} \textbf{49}, 387--417 (2017).
+\bibitem{Cerezo2021} M. Cerezo et al., Variational quantum algorithms, \textit{Nat. Rev. Phys.} \textbf{3}, 625--644 (2021).
+\bibitem{Benedetti2019} M. Benedetti, E. Lloyd, S. Sack and M. Fiorentini, Parameterized quantum circuits as machine learning models, \textit{Quantum Sci. Technol.} \textbf{4}, 043001 (2019).
+\bibitem{Biamonte2017} J. Biamonte et al., Quantum machine learning, \textit{Nature} \textbf{549}, 195--202 (2017).
+\bibitem{Brackbill1992} J. U. Brackbill, D. B. Kothe and C. Zemach, A continuum method for modeling surface tension, \textit{J. Comput. Phys.} \textbf{100}, 335--354 (1992).
+\bibitem{ProsperettiTryggvason2007} A. Prosperetti and G. Tryggvason, \textit{Computational Methods for Multiphase Flow} (Cambridge University Press, 2007).
+\bibitem{Meseguer1995} J. Meseguer, L. A. Slobozhanin and J. M. Perales, A review on the stability of liquid bridges, \textit{Adv. Space Res.} \textbf{16}, 5--14 (1995).
+\bibitem{BruntonKutz2019} S. L. Brunton and J. N. Kutz, \textit{Data-Driven Science and Engineering} (Cambridge University Press, 2019).
+\end{thebibliography}
+\end{document}
