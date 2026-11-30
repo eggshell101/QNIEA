@@ -1,0 +1,2135 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,longtable,array}
+\usepackage{caption,subcaption}
+\usepackage{microtype}
+\usepackage{siunitx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{float}
+\usepackage{enumitem}
+\graphicspath{{./}{figures_bw/}}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\numberwithin{equation}{section}
+\title{Quantum Latent Dynamics of Multiscale Capillary Breakup using Adaptive-QNIEA}
+\author{}
+\date{}
+\begin{document}
+	\maketitle
+	\paragraph{Quantum Latent Dynamics of Multiscale Capillary Breakup using Adaptive-QNIEA}
+	
+	\section*{Abstract}
+	
+	Nonlinear capillary breakup becomes extremely difficult to model near
+	critical instability regions, especially when multiple perturbation
+	scales begin interacting with each other. Instability velocity growth in
+	capillary bridges close to breakup revealed a strong nonlinear
+	amplification behaviour as the system approached critical regimes,
+	leading to a proposed velocity scaling relationship that captures the
+	transition from weak perturbation growth to strongly nonlinear breakup
+	dynamics across different aspect ratios and perturbation strengths.
+	Motivated by the increasing computational difficulty of resolving these
+	regimes accurately, an adaptive reduced-order latent evolution framework
+	was developed using Basilisk simulations spanning weak, transition, and
+	strongly nonlinear breakup regimes. Although the instability manifolds
+	remained highly compressible, classical smooth latent propagators began
+	losing accuracy once multiscale coupling and correlated instability
+	growth became dominant. To address this limitation, a regime-aware
+	latent evolution framework was extended using a physics-informed
+	variational quantum latent propagator framework termed Adaptive-QNIEA
+	(Adaptive Quantum Nonlinear Instability Evolution Architecture) was
+	introduced and implemented in Qiskit, where reduced latent states were
+	encoded into entangled quantum representations and evolved using
+	trainable quantum circuits. Under identical compression constraints, the
+	classical reduced-order model produced a reconstruction error of
+	approximately \(1.295 \times 10^{-3}\), while the Adaptive-QNIEA
+	reduced the error to approximately \(6.34 \times 10^{-4}\). The results
+	suggest that entangled latent evolution preserves correlated instability
+	structures more effectively as nonlinear manifolds become increasingly
+	difficult to compress classically.
+	
+	\section{Introduction}
+	
+	
+	
+	The dynamic evolution of fluid interfaces remains one of the most
+	difficult problems in classical fluid mechanics. Processes such as
+	droplet formation, jet breakup, spray atomization, and filament collapse
+	are governed by a delicate balance between surface tension, inertia, and
+	viscous dissipation \cite{}. While the early stages of these
+	instabilities are relatively well understood, the transition toward
+	pinch-off and breakup introduces severe nonlinear and multiscale
+	behavior that becomes increasingly difficult to model accurately. Near
+	singular breakup conditions, multiple instability modes can interact
+	simultaneously, creating strongly coupled dynamics that challenge both
+	full-scale numerical simulations and reduced-order modeling approaches
+	\cite{}.
+	
+	One of the simplest real-world examples of capillary instability can be
+	observed while pouring liquid from one container into another. Under
+	moderate flow conditions, a thin liquid bridge may remain temporarily
+	stable even as the receiving container is displaced laterally. However,
+	once the separation distance or stretching velocity exceeds a critical
+	threshold, the bridge can destabilize and collapse through localized
+	neck thinning and pinch-off. The underlying instability evolution
+	involves nonlinear interactions between surface tension, inertia,
+	geometric confinement, and perturbation growth \cite{}.
+	
+	The transition from temporarily sustained liquid transport toward
+	catastrophic breakup becomes increasingly sensitive near critical
+	stretching conditions. Small changes in geometry or perturbation
+	structure can produce different instability pathways, leading to rapid
+	acceleration of localized curvature growth and singular collapse
+	\cite{}. These observations motivate the present investigation into
+	nonlinear instability amplification, critical scaling behavior, and
+	reduced-order latent evolution near capillary breakup singularities.
+	
+	The breakup of a cylindrical liquid column is fundamentally driven by
+	the classical Rayleigh--Plateau instability \cite{}. Surface tension
+	acts to minimize surface area, causing sufficiently long-wavelength
+	perturbations along the interface to grow. Near pinch-off, axisymmetric
+	free-surface solutions develop self-similar structure characterized by
+	scaling exponents \cite{}.
+	
+	\begin{equation}
+		\Delta p = \sigma\kappa
+	\end{equation}
+	
+	As the filament radius decreases, curvature-driven pressure gradients
+	become increasingly large. The flow then enters a highly nonlinear
+	regime where the local interface evolves rapidly across multiple spatial
+	and temporal scales. Near the pinch-off time \(t_{c}\), the minimum
+	bridge radius often follows self-similar scaling behavior of the form
+	
+	\begin{equation}
+		h_{\min}(t) \sim (t_{c} - t)^{\alpha}
+	\end{equation}
+	
+	where the scaling exponent \(\alpha\)depends on the dominant physical
+	balance between inertia, viscosity, and capillary forces. In
+	inertial-capillary regimes, breakup is primarily driven by the
+	competition between surface tension and fluid inertia, while
+	viscous-capillary regimes are dominated by viscous dissipation near the
+	collapsing neck.
+	
+	These singularity dynamics are important across a wide range of
+	engineering applications, including inkjet printing, additive
+	manufacturing, fuel injection, microfluidic encapsulation, and spray
+	atomization systems. In many of these applications, even small errors
+	near breakup can significantly affect droplet size distributions,
+	deposition accuracy, or transport efficiency.
+	
+	Although the initial instability growth can often be described using
+	linear theory, the late stages of breakup are dominated by nonlinear
+	multiscale interactions. As the primary instability mode grows,
+	secondary perturbations begin interacting with the evolving interface.
+	Localized high-curvature regions produce rapid acceleration, strong
+	velocity gradients, and increasingly coupled instability structures.
+	
+	Capturing these dynamics numerically is extremely demanding. Near
+	singularity formation, the fluid neck may collapse across several orders
+	of magnitude in length scale, requiring aggressive adaptive mesh
+	refinement and extremely small-time steps for numerical stability.
+	Classical interface-tracking methods such as Volume-of-Fluid and
+	Level-Set formulations become progressively more expensive as the
+	singularity develops.
+	
+	Reduced-order models are commonly used to reduce this computational
+	cost. Techniques such as Proper Orthogonal Decomposition (POD) compress
+	the flow field into a smaller set of dominant modes that capture
+	coherent structures \cite{}. Adaptive finite-volume/VOF methods can
+	also concentrate numerical resolution near evolving interfaces
+	\cite{}. These approaches are particularly useful when the full
+	simulation is expensive, but strongly nonlinear breakup can make
+	temporal propagation of compressed coordinates more difficult.
+	
+	However, strongly nonlinear breakup introduces a more difficult problem.
+	Even though the instability manifold itself may remain geometrically
+	compressible, the temporal evolution of the manifold becomes
+	increasingly difficult to propagate accurately using smooth classical
+	latent operators. Once multiscale coupling becomes dominant, small
+	latent errors can rapidly amplify, producing trajectory drift,
+	reconstruction degradation, and loss of correlated instability
+	structure.
+	
+	This distinction between geometric compressibility and temporal
+	propagatability forms one of the central motivations of the present
+	work.
+	
+	Recent progress in variational quantum computing has introduced
+	parameterized circuit architectures for representing and optimizing
+	nonlinear, correlated states \cite{}. In the present work, these
+	ideas are used as a latent-state propagation mechanism rather than as a
+	replacement for the underlying CFD solver.
+	
+	Instead of evolving the full fluid field directly, the present work maps
+	reduced latent instability states into entangled quantum
+	representations. In this framework, the nonlinear evolution of the
+	instability manifold becomes a trajectory through an entangled latent
+	space rather than a direct evolution within physical coordinates.
+	
+	The motivation for this approach is not simply dimensional compression.
+	Rather, the goal is to determine whether entangled latent evolution can
+	preserve correlated nonlinear structures more effectively once
+	multiscale instability coupling becomes dominant. As instability
+	manifolds become increasingly difficult to propagate classically,
+	quantum latent representations may provide a more robust mechanism for
+	maintaining correlated manifold structure under identical reduced-order
+	constraints.
+	
+	To investigate these ideas, a unified framework combining nonlinear
+	capillary instability physics, reduced-order latent evolution, and
+	variational quantum propagation is developed in this work. The primary
+	contributions are summarized below:
+	
+	
+	\begin{itemize}
+		\item
+		A nonlinear velocity scaling relationship is identified near critical
+		breakup conditions, revealing strong instability amplification as the
+		aspect ratio approaches the breakup threshold.
+		\item
+		An adaptive reduced-order latent evolution framework is developed
+		using high-resolution Basilisk simulations spanning weak, transition,
+		and strongly nonlinear instability regimes.
+		\item
+		A physics-informed variational quantum latent propagator is introduced
+		using Qiskit, where compressed instability states are encoded into
+		entangled quantum representations and evolved using trainable quantum
+		circuits.
+		\item
+		Comparative studies between classical and quantum latent evolution
+		demonstrate that both approaches perform similarly under weak coupling
+		conditions, while the quantum latent propagator preserves correlated
+		instability structures more effectively once multiscale perturbation
+		coupling becomes dominant.
+		\item
+		The results suggest that nonlinear instability manifolds may remain
+		geometrically compressible while becoming increasingly difficult to
+		propagate classically, motivating the use of entangled latent
+		evolution for strongly coupled fluid singularity dynamics.
+	\end{itemize}
+	
+	\section{Fluid Dynamics Framework}
+	
+	To develop a quantum latent representation capable of evolving nonlinear
+	capillary breakup dynamics, it is first necessary to establish the
+	underlying continuum fluid framework governing the instability
+	evolution. The present study focuses on axisymmetric liquid bridges
+	evolving near critical breakup conditions, where surface tension,
+	inertia, viscous dissipation, and multiscale perturbation coupling
+	interact simultaneously. Particular attention is given to the transition
+	regime between weak perturbation growth and strongly nonlinear breakup,
+	since this region produces the largest reconstruction difficulty for
+	reduced-order models.
+	
+	Unlike purely linear Rayleigh--Plateau evolution, the breakup dynamics
+	considered here involve rapidly evolving high-curvature structures,
+	nonlinear instability amplification, and coupled harmonic perturbations
+	that generate strongly correlated multiscale manifolds. These regimes
+	form the physical basis for the latent evolution framework and the
+	variational quantum propagation strategy introduced later in the paper.
+	
+	Notation: R₀ is the initial bridge radius, L is the plate separation, Λ
+	= L/R₀ is the aspect ratio, ρ is density, μ is dynamic viscosity, σ (≡ γ
+	in the handwritten notes) is surface tension, u is velocity, p is
+	pressure, and κ is interfacial curvature.
+	
+	\section{1 Governing Equations}
+	
+	The governing equations follow from incompressible mass and momentum
+	conservation for a Newtonian fluid, with surface tension represented
+	using the continuum-surface-force (CSF) formulation \cite{}.
+	
+	\begin{equation}
+		\begin{array}{r}
+			\nabla \cdot \mathbf{u} = 0
+		\end{array}
+	\end{equation}
+	
+	where \(\mathbf{u}\) represents the velocity field, \(p\) is the
+	pressure, \(\rho\) is density, and \(\mu\) is dynamic viscosity. Surface
+	tension forcing is modeled using the continuum surface-force formulation
+	
+	\begin{equation}
+		\begin{array}{r}
+			\rho\left( \frac{\partial\mathbf{u}}{\partial t} + \mathbf{u} \cdot \nabla\mathbf{u} \right) = - \nabla p + \mu\nabla^{2}\mathbf{u} + \mathbf{f}_{\sigma}
+		\end{array}
+	\end{equation}
+	
+	Here σ denotes surface tension, κ is interface curvature, δΓ is the
+	interface delta distribution, and n is the outward interface normal.
+	
+	The Laplace pressure jump and CSF representation are standard
+	interfacial relations \cite{ref9}.
+	
+	\subsection{1 Derivation of the Laplace Pressure and CSF Surface-Tension Force}
+	
+	\begin{equation}
+		\begin{array}{r}
+			\Delta p = p_{liquid} - p_{gas} = \sigma\kappa
+		\end{array}
+	\end{equation}
+	
+	\begin{equation}
+		\begin{array}{r}
+			\mathbf{t}_{\sigma} = \sigma\kappa\,\mathbf{n}
+		\end{array}
+	\end{equation}
+	
+	Replacing the surface traction by an equivalent volumetric force using
+	the interface delta distribution gives
+	
+	\begin{equation}
+		\begin{array}{r}
+			\mathbf{f}_{\sigma} = \sigma\kappa\,\delta_{\Gamma}\mathbf{n}
+		\end{array}
+	\end{equation}
+	
+	This is the continuum-surface-force representation used in the momentum
+	equation; it localizes the capillary force at the interface while
+	retaining a volume-based formulation.
+	
+	For an axisymmetric interface represented by the radius function
+	\(R(z,t)\), the local curvature evolves rapidly near pinch-off due to
+	strong geometric contraction of the liquid neck. These curvature
+	gradients generate localized capillary pressure amplification that
+	drives the rapid acceleration observed near critical breakup conditions.
+	
+	The simulations performed in the present work specifically target the
+	nonlinear transition regime where inertia and capillary forces begin
+	coupling strongly across multiple spatial scales.
+	
+	Following the standard capillary-pressure/inertial scaling used for
+	free-surface breakup \cite{}, the characteristic velocity is
+	derived step by step.
+	
+	\subsection{2 Derivation of the Capillary--Inertial Velocity Scale}
+	
+	\begin{equation}
+		\begin{array}{r}
+			\Delta p_{\sigma} \sim \frac{\sigma}{R_{0}},\quad\quad\Delta p_{I} \sim \rho U^{2}
+		\end{array}
+	\end{equation}
+	
+	\begin{equation}
+		{\begin{array}{r}
+				\Delta p_{\sigma} \sim \Delta p_{I}\quad \Longrightarrow \quad\rho U^{2} \sim \frac{\sigma}{R_{0}}
+			\end{array}\ 
+		}\begin{array}{r}
+			U_{ci} = \sqrt{\frac{\sigma}{\rho R_{0}}}
+		\end{array}
+	\end{equation}
+	
+	\begin{equation}
+		\begin{array}{r}
+			\Delta p_{\sigma} \sim \frac{\sigma}{R_{0}}
+		\end{array}
+	\end{equation}
+	
+	\begin{equation}
+		\begin{array}{r}
+			\Delta p_{I} \sim \rho U^{2}
+		\end{array}
+	\end{equation}
+	
+	\begin{equation}
+		\begin{array}{r}
+			\frac{\sigma}{R_{0}} \sim \rho U^{2}
+		\end{array}
+	\end{equation}
+	
+	\begin{equation}
+		\begin{array}{r}
+			U^{2} \sim \frac{\sigma}{\rho R_{0}}
+		\end{array}
+	\end{equation}
+	
+	\begin{equation}
+		\begin{array}{r}
+			U_{ci} = \sqrt{\frac{\sigma}{\rho R_{0}}}
+		\end{array}
+	\end{equation}
+	
+	Dimensional check: \cite{} = L²T⁻², so U\_ci has dimensions LT⁻¹.
+	The dimensionless velocity is U*=Umax/U\_ci.
+	
+	\begin{equation}
+		\begin{array}{r}
+			U^{*} = \frac{U_{\max}}{U_{ci}}
+		\end{array}
+	\end{equation}
+	
+	The inertial-capillary and viscocapillary time scales and the Ohnesorge
+	number follow from the corresponding force balances \cite{ref31}.
+	
+	\subsection{3 Inertial and Viscous Time Scales; Ohnesorge Number}
+	
+	Starting from the characteristic radial scale R₀ and velocity U, the
+	time scale is t ∼ R₀/U. For an inertial--capillary balance:
+	
+	\(\begin{array}{r}
+		\rho U^{2} \sim \frac{\sigma}{R_{0}}
+	\end{array}\) (15)
+	
+	\(\begin{array}{r}
+		U \sim \sqrt{\frac{\sigma}{\rho R_{0}}}
+	\end{array}\) (16)
+	
+	\(\begin{array}{r}
+		t_{ci} \sim \frac{R_{0}}{U} = \sqrt{\frac{\rho R_{0}^{3}}{\sigma}}
+	\end{array}\) (17)
+	
+	\(\begin{array}{r}
+		\frac{\mu U}{R_{0}} \sim \frac{\sigma}{R_{0}^{2}}
+	\end{array}\) (18)
+	
+	\(\begin{array}{r}
+		U_{\nu} \sim \frac{\sigma}{\mu}
+	\end{array}\) (19)
+	
+	\(\begin{array}{r}
+		t_{\nu} \sim \frac{R_{0}}{U_{\nu}} = \frac{\mu R_{0}}{\sigma}
+	\end{array}\) (20)
+	
+	\(\begin{array}{r}
+		Oh = \frac{t_{\nu}}{t_{ci}} = \frac{\mu}{\sqrt{\rho\sigma R_{0}}}
+	\end{array}\) (21)
+	
+	\(\begin{array}{r}
+		t_{ci} = \frac{R_{0}}{U_{ci}} = \sqrt{\frac{\rho R_{0}^{3}}{\sigma}}
+	\end{array}\) (22)
+	
+	\(\begin{array}{r}
+		t_{\nu} = \frac{\mu R_{0}}{\sigma}
+	\end{array}\) (23)
+	
+	\(\begin{array}{r}
+		Oh = \frac{t_{\nu}}{t_{ci}} = \frac{\mu}{\sqrt{\rho\sigma R_{0}}}
+	\end{array}\) (24)
+	
+	\(\begin{array}{r}
+		Re_{ci} = \frac{\rho U_{ci}R_{0}}{\mu} = \frac{1}{Oh}
+	\end{array}\) (25)
+	
+	\(\begin{array}{r}
+		We = \frac{\rho U_{ci}^{2}R_{0}}{\sigma} = 1
+	\end{array}\) (26)
+	
+	\subsection{4 Complete Characteristic-Scale Derivation Recorded in the Professor's Notes}
+	
+	The handwritten notes use γ for surface tension; here γ ≡ σ. The
+	complete algebraic chain is reproduced below, including the limiting
+	statements. The factor 2 is retained exactly as a note-derived
+	characteristic-scale relation and is not used to replace the classical
+	Rayleigh--Plateau threshold.
+	
+	\(\begin{array}{r}
+		\tau_{\nu} = \frac{\mu R}{\sigma}
+	\end{array}\) (27)
+	
+	\(\begin{array}{r}
+		Oh = \frac{\mu}{\sqrt{\rho\sigma R}}
+	\end{array}\) (28)
+	
+	\(\begin{array}{r}
+		Oh = 1\quad \Longrightarrow \quad\frac{\mu}{\sqrt{\rho\sigma R}} = 1
+	\end{array}\) (29)
+	
+	\(\begin{array}{r}
+		\mu = \sqrt{\rho\sigma R}
+	\end{array}\) (30)
+	
+	\(\begin{array}{r}
+		\mu^{2} = \rho\sigma R
+	\end{array}\) (31)
+	
+	\(\begin{array}{r}
+		U_{ci} = \sqrt{\frac{\sigma}{\rho R}}
+	\end{array}\) (32)
+	
+	\(\begin{array}{r}
+		\frac{L}{\tau_{\nu}} = 2\sqrt{\frac{\sigma}{\rho R}}
+	\end{array}\) (33)
+	
+	\(\begin{array}{r}
+		L = 2\tau_{\nu}\sqrt{\frac{\sigma}{\rho R}}
+	\end{array}\) (34)
+	
+	\(\begin{array}{r}
+		\frac{L}{R} = \frac{2\mu}{\sqrt{\rho\sigma R}}
+	\end{array}\) (35)
+	
+	\(\begin{array}{r}
+		\frac{L}{R} = 2Oh
+	\end{array}\) (36)
+	
+	\(\begin{array}{r}
+		\frac{L}{R} \longrightarrow 2\quad\quad\text{(inertial-limit~statement~recorded~in~the~notes)}
+	\end{array}\) (37)
+	
+	The dimensional check is also shown explicitly:
+	
+	\(\begin{array}{r}
+		\left\lbrack \frac{\sigma}{\rho R} \right\rbrack = L^{2}T^{- 2}\quad \Longrightarrow \quad\left\lbrack \sqrt{\frac{\sigma}{\rho R}} \right\rbrack = LT^{- 1}
+	\end{array}\) (38)
+	
+	\(\begin{array}{r}
+		\left\lbrack \frac{\mu}{\sqrt{\rho\sigma R}} \right\rbrack = 1\quad \Longrightarrow \quad Oh\ \text{is~dimensionless}
+	\end{array}\) (39)
+	
+	\begin{longtable}[]{@{}
+			>{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+			>{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+			>{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+		\toprule\noalign{}
+		\begin{minipage}[b]{\linewidth}\raggedright
+			\paragraph{Quantity}
+		\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+			\paragraph{Definition}
+		\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+			\paragraph{Interpretation}
+		\end{minipage} \\
+		\midrule\noalign{}
+		\endhead
+		\bottomrule\noalign{}
+		\endlastfoot
+		Capillary velocity & U\_ci = √\cite{} & Inertial--capillary
+		velocity scale \\
+		Inertial-capillary time & t\_ci = √(ρR₀³/σ) & Capillary--inertial
+		response time \\
+		Viscous time & t\_ν = μR₀/σ & Viscous relaxation time \\
+		Ohnesorge number & Oh = μ/√(ρσR₀) & Viscous / inertial-capillary
+		balance \\
+		Capillary Reynolds number & Re\_ci = 1/Oh & Inertial / viscous
+		balance \\
+		Capillary Weber number & We = 1 & Inertia / surface-tension balance \\
+	\end{longtable}
+	
+	\emph{Table 1. Derived scales and dimensionless groups used to interpret
+		the breakup dynamics.}
+	
+	Using R₀, Uci, tci and σ/R₀ as characteristic length, velocity, time and
+	pressure scales gives the dimensionless form of the governing equations:
+	
+	\(\begin{array}{r}
+		r^{*} = \frac{r}{R_{0}},\quad\quad z^{*} = \frac{z}{R_{0}},\quad\quad t^{*} = \frac{t}{t_{ci}},\quad\quad\mathbf{u}^{*} = \frac{\mathbf{u}}{U_{ci}},\quad\quad p^{*} = \frac{p}{\sigma/R_{0}}
+	\end{array}\) (40)
+	
+	\(\begin{array}{r}
+		\nabla^{*} \cdot \mathbf{u}^{*} = 0
+	\end{array}\) (41)
+	
+	\(\begin{array}{r}
+		\frac{\partial\mathbf{u}^{*}}{\partial t^{*}} + \mathbf{u}^{*} \cdot \nabla^{*}\mathbf{u}^{*} = - \nabla^{*}p^{*} + Oh\,\nabla^{*2}\mathbf{u}^{*} + \mathbf{f}_{\sigma}^{*}
+	\end{array}\) (42)
+	
+	\section{2 Capillary Bridge Initialization}
+	
+	The physical system consists of an initially cylindrical liquid bridge
+	of radius \(R_{0}\)suspended between two coaxial boundaries separated by
+	an axial distance \(L\). The geometry is characterized by the aspect
+	ratio
+	
+	\(\Lambda = \frac{L}{R_{0}}\) (43)
+	
+	To study nonlinear instability coupling beyond purely single-mode
+	perturbations, the initial bridge profile is seeded using multi-harmonic
+	perturbations of the form
+	
+	\(\begin{array}{r}
+		R(z) = R_{0} + \varepsilon_{1}\cos\left( \frac{2\pi z}{L} \right) + \varepsilon_{2}\cos\left( \frac{4\pi z}{L} \right)
+	\end{array}\) (44)
+	
+	where \(\epsilon_{1}\)and \(\epsilon_{2}\)define the amplitudes of the
+	primary and secondary perturbation modes, respectively.
+	
+	The inclusion of higher-order harmonic perturbations is particularly
+	important in the present work because it generates strongly coupled
+	multiscale instability manifolds. These coupled perturbations produce
+	localized nonlinear acceleration regions that are difficult to propagate
+	accurately using smooth classical reduced-order operators.
+	
+	\subsection{1 Rayleigh--Plateau Reference Criterion}
+	
+	\(\begin{array}{r}
+		R(z) = R_{0} + \varepsilon\cos(kz),\quad\quad k = \frac{2\pi}{\lambda}
+	\end{array}\) (45)
+	
+	Linear stability of an ideal cylinder requires kR₀\textless1.
+	
+	\(\begin{array}{r}
+		kR_{0} < 1\quad \Longrightarrow \quad\lambda > 2\pi R_{0}
+	\end{array}\) (46)
+	
+	\(\begin{array}{r}
+		\lambda = L\quad \Longrightarrow \quad\frac{L}{R_{0}} > 2\pi \approx 6.283
+	\end{array}\) (47)
+	
+	The value 2π is the classical static-cylinder reference. The measured
+	transition near Λ≈7.3 is a nonlinear dynamic transition of the finite
+	bridge and should not be interpreted as a direct replacement of the
+	classical Rayleigh--Plateau threshold.
+	
+	\subsection{2 Axisymmetric Curvature and Capillary Pressure}
+	
+	\(\begin{array}{r}
+		\kappa = \frac{1}{R\sqrt{1 + R_{z}^{2}}} - \frac{R_{zz}}{\left( 1 + R_{z}^{2} \right)^{3/2}}
+	\end{array}\) (48)
+	
+	\(\begin{array}{r}
+		\left| R_{z} \right| \ll 1\quad \Longrightarrow \quad\kappa \approx \frac{1}{R} - R_{zz}
+	\end{array}\) (49)
+	
+	\(\begin{array}{r}
+		R = R_{0} + \varepsilon\cos(kz)\quad \Longrightarrow \quad R_{zz} = - \varepsilon k^{2}\cos(kz)
+	\end{array}\) (50)
+	
+	\(\begin{array}{r}
+		\kappa \approx \frac{1}{R_{0}} + \varepsilon\left( k^{2} + \frac{1}{R_{0}^{2}} \right)\cos(kz)
+	\end{array}\) (51)
+	
+	Hence decreasing Rmin increases the curvature scale and the
+	capillary-pressure scale Δpσ≈σκ, providing the physical mechanism for
+	rapid acceleration near neck collapse.
+	
+	As the aspect ratio approaches the critical breakup region, the
+	instability amplification becomes increasingly sensitive to both
+	geometric configuration and perturbation coupling strength.
+	
+	\section{3 Basilisk Simulation Setup}
+	
+	All simulations were performed using the Basilisk adaptive multiphase
+	flow solver under axisymmetric conditions. Basilisk employs a
+	finite-volume projection method together with adaptive mesh refinement
+	(AMR), allowing the numerical grid to dynamically refine near localized
+	singular structures while maintaining lower resolution elsewhere in the
+	domain.
+	
+	The liquid interface is tracked using a Volume-of-Fluid (VOF)
+	representation, where the phase fraction field evolves according to the
+	local incompressible velocity field. The adaptive grid refinement
+	becomes essential near pinch-off because the liquid neck collapses
+	across rapidly shrinking spatial scales.
+	
+	The simulations were intentionally designed to span multiple dynamical
+	regimes, including:
+	
+	\begin{itemize}
+		\item
+		weak instability evolution,
+		\item
+		transition instability growth,
+		\item
+		strongly nonlinear breakup,
+		\item
+		and multiscale harmonic coupling regimes.
+	\end{itemize}
+	
+	The aspect-ratio range was selected to probe behavior near the
+	experimentally observed critical instability transition, where nonlinear
+	velocity amplification becomes dominant.
+	
+	Adaptive refinement levels were progressively increased near the neck
+	region to ensure stable resolution of high-curvature collapse dynamics.
+	The resulting simulations generated a large set of temporally evolving
+	instability manifolds used later for reduced-order compression and
+	latent quantum propagation.
+	
+	\section{4 Nonlinear Instability Observables}
+	
+	To characterize the evolution of the capillary instability system,
+	several observables were extracted from the Basilisk simulations.
+	
+	\paragraph{Minimum Neck Radius}
+	
+	The minimum bridge radius provides the primary indicator of singularity
+	formation and pinch-off proximity. It is defined as
+	
+	\begin{equation}
+		R_{\min}(t) = \underset{z}{\min}R(z,t)
+	\end{equation}
+	
+	As breakup is approached, \(R_{\min}\)decreases rapidly and enters a
+	strongly nonlinear collapse regime characterized by localized geometric
+	contraction and capillary acceleration.
+	
+	\paragraph{Maximum Velocity Amplification}
+	
+	The maximum velocity magnitude serves as one of the most important
+	observables in the present work because it captures the onset of
+	nonlinear instability amplification. It is defined as
+	
+	\begin{equation}
+		U_{\max}(t) = \underset{\mathbf{x}}{\max} \mid \mathbf{u}\left( \mathbf{x},t \right) \mid
+	\end{equation}
+	
+	The simulations revealed that \(U_{\max}\)exhibits strong nonlinear
+	growth near the critical breakup regime. As the aspect ratio approaches
+	the instability threshold, the velocity amplification transitions from
+	relatively smooth perturbation growth into a rapidly accelerating
+	nonlinear regime. This behavior motivated the development of the
+	proposed instability scaling relationship discussed later in the paper.
+	
+	\paragraph{Breakup Threshold}
+	
+	Numerically, topological breakup is defined once the minimum neck radius
+	falls below the smallest reliably resolved grid scale. The breakup time
+	\(t_{c}\)therefore corresponds to the onset of numerical filament
+	separation within the adaptive mesh framework.
+	
+	\paragraph{Latent Instability Trajectories}
+	
+	Beyond physical observables, the evolving fluid manifolds are projected
+	into low-dimensional latent coordinates using Proper Orthogonal
+	Decomposition (POD). These latent trajectories form the central
+	reduced-order representation used throughout the present work. An
+	important observation emerging from the simulations is that the
+	instability manifolds remain highly compressible even during strongly
+	nonlinear breakup evolution. However, although the geometric manifold
+	itself remains low-dimensional, the temporal propagation of the manifold
+	becomes increasingly difficult once multiscale perturbation coupling
+	emerges. This distinction between geometric compressibility and temporal
+	propagatability forms one of the central motivations for introducing
+	entangled quantum latent evolution in the later sections of the paper.
+	
+	The latent trajectories generated from the Basilisk simulations
+	therefore provide both:
+	
+	\includegraphics[width=6.10236in,height=3.48706in]{media/image1.png}
+	
+	\emph{Figure 4. Velocity evolution over the 57,893-row simulation
+		trajectory.}
+	
+	\includegraphics[width=6.10236in,height=3.48706in]{media/image2.png}
+	
+	\emph{Figure 5. Capillary--inertial scaling diagnostic v√R; mean
+		0.072996 and standard deviation 0.047148.}
+	
+	\includegraphics[width=6.10236in,height=3.48706in]{media/image3.png}
+	
+	\emph{Figure 6. Radius/interface dynamics over time, highlighting rapid
+		geometric contraction during nonlinear events.}
+	
+	\begin{itemize}
+		\item
+		a compressed representation of the evolving instability manifold,
+		\item
+		and a benchmark for evaluating classical versus quantum latent
+		propagation performance.
+	\end{itemize}
+	
+	\section{Nonlinear Instability Amplification and Critical Scaling}
+	
+	\section{1 Nonlinear Instability Amplification}
+	
+	As the capillary bridge approaches breakup, the instability dynamics
+	transition from weak perturbation growth into a strongly nonlinear
+	amplification regime. This transition becomes particularly visible in
+	the evolution of the maximum velocity magnitude \(U_{\max}\), which
+	increases rapidly once the aspect ratio approaches the critical breakup
+	region.
+	
+	The simulations revealed that weak perturbations produce relatively
+	smooth instability growth over a broad range of aspect ratios. However,
+	once higher perturbation amplitudes and multiscale harmonic coupling are
+	introduced, localized velocity amplification begins accelerating
+	nonlinearly near the breakup threshold. The amplification becomes
+	increasingly sensitive to both geometric confinement and perturbation
+	structure.
+	
+	\includegraphics[width=6.20153in,height=4.95486in]{media/image4.png}
+	
+	\emph{Figure 2 --- Nonlinear Instability Amplification and Critical
+		Scaling}
+	
+	Figure 2 shows the evolution of \(U_{\max}\) across multiple aspect
+	ratios and perturbation amplitudes. For weak perturbation regimes, the
+	velocity growth remains comparatively gradual. In contrast, stronger
+	perturbation coupling produces sharp acceleration regions close to the
+	instability transition. These amplification regions coincide with the
+	emergence of highly curved neck structures and rapidly evolving
+	multiscale interface dynamics.
+	
+	The strongest nonlinear amplification was observed after introducing
+	secondary harmonic perturbations into the initial interface profile.
+	These coupled perturbation modes generate localized instability
+	interactions that significantly accelerate the onset of breakup behavior
+	compared to purely single-mode perturbations.
+	
+	The observed amplification dynamics suggest that the instability
+	evolution cannot be fully described using weakly nonlinear growth
+	assumptions once the system approaches the critical breakup regime.
+	
+	\section{2 Critical Scaling Relationship}
+	
+	To quantify the observed instability amplification, the relationship
+	between maximum velocity growth and aspect ratio was examined near the
+	transition region. The simulations revealed a strong nonlinear scaling
+	behavior of the form
+	
+	\begin{equation}
+		U_{\max} \sim \left( \frac{L}{R}-\left( \frac{L}{R} \right)_{c} \right)^{\beta}
+	\end{equation}
+	
+	where \((L/R)_{c}\)denotes the critical aspect ratio associated with the
+	onset of strongly nonlinear instability growth, and \(\beta\)represents
+	the nonlinear amplification exponent.
+	
+	The fitted simulations produced a critical transition region near
+	
+	\begin{equation}
+		\left( \frac{L}{R} \right)_{c} \approx 7.2 - 7.4
+	\end{equation}
+	
+	with a nonlinear scaling exponent of approximately
+	
+	\begin{equation}
+		\beta \approx 2.1
+	\end{equation}
+	
+	The scaling fit remained consistent across multiple perturbation
+	amplitudes and instability regimes, indicating that the observed
+	amplification behavior is not restricted to a single initialization
+	condition.
+	
+	Unlike classical linear instability growth, where perturbation
+	amplification evolves gradually, the present results show a rapid
+	nonlinear acceleration once the aspect ratio approaches the critical
+	transition region. The instability evolution becomes increasingly
+	dominated by coupled multiscale interactions and localized curvature
+	amplification near breakup.
+	
+	Figure 3 presents the logarithmic scaling fit of \(U_{\max}\)near the
+	critical instability regime together with the fitted nonlinear exponent.
+	
+	\includegraphics[width=6.10236in,height=4.51644in]{media/image5.png}
+	
+	\emph{Figure 3a. Maximum instability velocity Umax versus aspect ratio
+		L/R.}
+	
+	\includegraphics[width=6.10236in,height=4.40042in]{media/image6.png}
+	
+	\emph{Figure 3b. Minimum neck radius Rmin versus aspect ratio.}
+	
+	\includegraphics[width=6.10236in,height=4.47431in]{media/image7.png}
+	
+	\emph{Figure 3c. Sensitivity of fitted β to the assumed critical point.}
+	
+	\subsection{1 Derivation of the Critical Scaling Fit}
+	
+	\(\begin{array}{r}
+		U_{\max} = A\left( \Lambda - \Lambda_{c} \right)^{\beta},\quad\quad\Lambda = \frac{L}{R_{0}},\quad\quad\Lambda > \Lambda_{c}
+	\end{array}\) (52)
+	
+	\(\begin{array}{r}
+		\ln\left( U_{\max} \right) = \ln(A) + \beta\ln\left( \Lambda - \Lambda_{c} \right)
+	\end{array}\) (53)
+	
+	\(\begin{array}{r}
+		X = \ln\left( \Lambda - \Lambda_{c} \right),\quad\quad Y = \ln\left( U_{\max} \right)\quad \Longrightarrow \quad Y = b + \beta X,\quad\quad b = \ln(A)
+	\end{array}\) (54)
+	
+	\(\begin{array}{r}
+		\beta = \frac{\sum_{i = 1}^{N}\left( X_{i} - \overline{X} \right)\left( Y_{i} - \overline{Y} \right)}{\sum_{i = 1}^{N}\left( X_{i} - \overline{X} \right)^{2}}
+	\end{array}\) (55)
+	
+	\(\begin{array}{r}
+		A = \exp\left( \overline{Y} - \beta\overline{X} \right)
+	\end{array}\) (56)
+	
+	\(\begin{array}{r}
+		b = \overline{Y} - \beta\overline{X}
+	\end{array}\) (57)
+	
+	\(\begin{array}{r}
+		{\widehat{Y}}_{i} = b + \beta X_{i}
+	\end{array}\) (58)
+	
+	\begin{equation}
+		\begin{array}{r}
+			R^{2} = 1 - \frac{\sum_{i = 1}^{N}\left( Y_{i} - {\widehat{Y}}_{i} \right)^{2}}{\sum_{i = 1}^{N}\left( Y_{i} - \overline{Y} \right)^{2}}
+		\end{array}
+	\end{equation}
+	
+	For Λc = 7.30 and ε = 0.02, the near-critical points Λ = \{7.40, 7.50,
+	7.60\} have Umax = \{2.116, 7.237, 22.430\}. Least-squares regression
+	gives β = 2.1086, A ≈ 255.24, and R² = 0.9842.
+	
+	\(\begin{array}{r}
+		U_{\max} \approx 255.24(\Lambda - 7.30)^{2.1086},\quad\quad R^{2} = 0.9842
+	\end{array}\) (60)
+	
+	\begin{longtable}[]{@{}
+			>{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+			>{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+			>{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+		\toprule\noalign{}
+		\begin{minipage}[b]{\linewidth}\raggedright
+			\paragraph{Assumed Λc}
+		\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+			\paragraph{β}
+		\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+			\paragraph{R²}
+		\end{minipage} \\
+		\midrule\noalign{}
+		\endhead
+		\bottomrule\noalign{}
+		\endlastfoot
+		7.10 & 1.9107 & 0.8262 \\
+		7.15 & 1.3494 & 0.7713 \\
+		7.20 & 1.9100 & 0.8512 \\
+		7.25 & 1.3069 & 0.7972 \\
+		7.30 & 2.1086 & 0.9842 \\
+	\end{longtable}
+	
+	\emph{Table 2. Sensitivity of the fitted nonlinear exponent β to the
+		assumed critical aspect ratio.}
+	
+	\begin{longtable}[]{@{}
+			>{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+			>{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+			>{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+			>{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+			>{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+		\toprule\noalign{}
+		\begin{minipage}[b]{\linewidth}\raggedright
+			\paragraph{ε}
+		\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+			\paragraph{N}
+		\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+			\paragraph{L/R range}
+		\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+			\paragraph{Umax range}
+		\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+			\paragraph{Rmin range}
+		\end{minipage} \\
+		\midrule\noalign{}
+		\endhead
+		\bottomrule\noalign{}
+		\endlastfoot
+		0.01 & 3 & 7.2--7.6 & 0.191--0.382 & 0.3340--0.3870 \\
+		0.02 & 7 & 7.0--7.6 & 0.442--22.430 & 0.0037--0.2870 \\
+		0.03 & 3 & 7.2--7.6 & 16.860--22.390 & 0.0070--0.0074 \\
+	\end{longtable}
+	
+	\emph{Table 4. Regime-wise summary of the master simulation dataset.}
+	
+	\section{3 Physical Interpretation of the Transition Regime}
+	
+	The observed nonlinear amplification behaviour suggests that the breakup
+	dynamics become increasingly sensitive to geometric coupling as the
+	liquid bridge approaches singular collapse. Near the critical aspect
+	ratio, even relatively small perturbation variations can trigger
+	substantially different instability pathways and breakup trajectories.
+	
+	One of the key observations is that the transition toward breakup is not
+	governed solely by a single dominant instability mode. Instead,
+	higher-order perturbation harmonics begin interacting strongly with the
+	evolving neck geometry, producing correlated multiscale structures that
+	rapidly accelerate the instability evolution.
+	
+	This multiscale coupling becomes particularly important near the
+	singularity region, where localized curvature growth generates strong
+	capillary pressure gradients and rapid velocity acceleration. The
+	resulting instability manifolds remain geometrically compact in latent
+	space, yet their temporal evolution becomes increasingly difficult to
+	propagate accurately using smooth classical reduced-order operators.
+	
+	The nonlinear scaling relationship therefore provides more than a purely
+	empirical fit. It also reflects the onset of a strongly coupled
+	instability regime where multiscale interactions begin dominating the
+	late-stage evolution dynamics.
+	
+	These transition regions later become central to the quantum latent
+	evolution framework introduced in the following sections, since they
+	correspond to the regimes where classical latent propagators exhibit the
+	strongest reconstruction degradation under compressed evolution
+	conditions.
+	
+	\begin{longtable}[]{@{}
+			>{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1666}}
+			>{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1666}}
+			>{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+			>{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+			>{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+			>{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}@{}}
+		\toprule\noalign{}
+		\begin{minipage}[b]{\linewidth}\raggedright
+			\paragraph{ε}
+		\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+			\paragraph{L/R}
+		\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+			\paragraph{Umax}
+		\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+			\paragraph{Rmin}
+		\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+			\paragraph{Breakup time}
+		\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+			\paragraph{Status}
+		\end{minipage} \\
+		\midrule\noalign{}
+		\endhead
+		\bottomrule\noalign{}
+		\endlastfoot
+		0.01 & 7.2 & 0.191 & 0.3870 & --- & No \\
+		0.01 & 7.4 & 0.316 & 0.3540 & --- & No \\
+		0.01 & 7.6 & 0.382 & 0.3340 & --- & No \\
+		0.02 & 7.0 & 0.442 & 0.2870 & --- & No \\
+		0.02 & 7.1 & 0.640 & 0.2360 & --- & No \\
+		0.02 & 7.2 & 0.809 & 0.2210 & --- & No \\
+		0.02 & 7.3 & 1.451 & 0.1570 & --- & Strong thinning \\
+		0.02 & 7.4 & 2.116 & 0.1260 & --- & Near breakup \\
+		0.02 & 7.5 & 7.237 & 0.0440 & --- & Near breakup \\
+		0.02 & 7.6 & 22.430 & 0.0037 & 4.98 & YES \\
+		0.03 & 7.2 & 22.390 & 0.0070 & 4.79 & YES \\
+		0.03 & 7.4 & 16.860 & 0.0072 & 4.58 & YES \\
+		0.03 & 7.6 & 20.270 & 0.0074 & 4.44 & YES \\
+	\end{longtable}
+	
+	\emph{Table 3. Master simulation dataset used for the transition
+		analysis.}
+	
+	\section{Reduced-Order Latent Evolution Framework}
+	
+	\section{1 Latent Compression of Nonlinear Instability Manifolds}
+	
+	Although the full capillary breakup dynamics evolve through strongly
+	nonlinear multiscale interactions, the evolving instability manifolds
+	remain highly compressible when projected into suitable reduced-order
+	coordinates. This observation forms the basis of the latent evolution
+	framework developed in the present work.
+	
+	The high-resolution Basilisk simulations generate temporally evolving
+	interface fields containing localized curvature amplification, velocity
+	acceleration, and multiscale perturbation coupling near breakup. Direct
+	propagation of the full fluid state remains computationally expensive
+	because the singular neck region requires aggressive adaptive mesh
+	refinement and increasingly small time steps as breakup is approached.
+	
+	To reduce the dimensional complexity of the evolving fluid manifold,
+	Proper Orthogonal Decomposition (POD) was applied to the simulation
+	snapshots. The fluid state at time \(t\)is represented as
+	
+	\begin{equation}
+		\mathbf{u}(x,t) \approx \bar{\mathbf{u}}(x) + \sum_{i = 1}^{r}a_{i}(t)\phi_{i}(x)
+	\end{equation}
+	
+	where \(\bar{\mathbf{u}}(x)\)denotes the mean flow field,
+	\(\phi_{i}(x)\)are the dominant POD basis modes, and \(a_{i}(t)\)are the
+	corresponding latent coefficients describing the temporal evolution of
+	the instability manifold.
+	
+	The reduced latent coordinates therefore provide a compressed
+	representation of the evolving breakup dynamics while retaining the
+	dominant coherent structures responsible for instability growth and neck
+	collapse.
+	
+	An important observation emerging from the simulations is that
+	relatively few latent modes remain sufficient to reconstruct the
+	large-scale interface evolution even during strongly nonlinear breakup
+	regimes. This suggests that the instability manifold itself remains
+	geometrically compact despite the increasing multiscale complexity of
+	the flow.
+	
+	The snapshot/SVD construction follows the standard POD reduced-order
+	modeling framework \cite{}.
+	
+	\subsection{1 POD Derivation from the Snapshot Matrix}
+	
+	\(\begin{array}{r}
+		\mathbf{u}\left( \mathbf{x},t_{j} \right) = \overline{\mathbf{u}}\left( \mathbf{x} \right) + \mathbf{u}'\left( \mathbf{x},t_{j} \right)
+	\end{array}\) (61)
+	
+	\(\begin{array}{r}
+		X = \left\lbrack \mathbf{u}'\left( t_{1} \right),\mathbf{u}'\left( t_{2} \right),\ldots,\mathbf{u}'\left( t_{m} \right) \right\rbrack
+	\end{array}\) (62)
+	
+	\(\begin{array}{r}
+		X = U\Sigma V^{T},\quad\quad U^{T}U = I
+	\end{array}\) (63)
+	
+	\(\begin{array}{r}
+		C = XX^{T}
+	\end{array}\) (64)
+	
+	\(\begin{array}{r}
+		C\mathbf{\phi}_{i} = \lambda_{i}\mathbf{\phi}_{i}
+	\end{array}\) (65)
+	
+	\(\begin{array}{r}
+		\sigma_{i}^{2} \propto \lambda_{i}
+	\end{array}\) (66)
+	
+	\(\begin{array}{r}
+		\Phi_{r} = \left\lbrack \mathbf{\phi}_{1},\mathbf{\phi}_{2},\ldots,\mathbf{\phi}_{r} \right\rbrack,\quad\quad\mathbf{a}\left( t_{j} \right) = \Phi_{r}^{T}\mathbf{u}'\left( t_{j} \right)
+	\end{array}\) (67)
+	
+	\begin{equation}
+		\begin{array}{r}
+			\widehat{\mathbf{u}}\left( \mathbf{x},t_{j} \right) = \overline{\mathbf{u}}\left( \mathbf{x} \right) + \Phi_{r}\mathbf{a}\left( t_{j} \right) = \overline{\mathbf{u}}\left( \mathbf{x} \right) + \sum_{i = 1}^{r}a_{i}\left( t_{j} \right)\mathbf{\phi}_{i}\left( \mathbf{x} \right)
+		\end{array}	\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ (68)
+	\end{equation}
+	
+	\(\begin{array}{r}
+		E_{r} = \frac{\sum_{i = 1}^{r}\sigma_{i}^{2}}{\sum_{i = 1}^{m}\sigma_{i}^{2}}
+	\end{array}\) (69)
+	
+	This separates geometric compression from temporal propagation: POD
+	determines how many modes are needed to reconstruct the manifold,
+	whereas the latent propagator determines how accurately their
+	coefficients evolve in time.
+	
+	However, although the manifold remains compressible geometrically, its
+	temporal evolution becomes increasingly difficult to propagate
+	accurately once nonlinear instability amplification and multiscale
+	coupling become dominant.
+	
+	\section{2 Classical Latent Propagation and Trajectory Drift}
+	
+	To investigate the temporal evolution of the compressed instability
+	manifold, a classical latent propagator was first constructed using
+	adaptive reduced-order evolution operators trained directly on the
+	latent trajectories extracted from the Basilisk simulations.
+	
+	The latent evolution problem can be expressed generically as
+	
+	\begin{equation}
+		\mathbf{a}(t + \Delta t)\mathcal{= F}\left( \mathbf{a}(t) \right)
+	\end{equation}
+	
+	where \(\mathbf{a}(t)\)denotes the latent coordinate vector and
+	\(\mathcal{F}\)represents the reduced-order latent evolution operator.
+	
+	For weakly nonlinear instability regimes, the latent trajectories remain
+	comparatively smooth and low-dimensional, allowing the classical
+	propagator to evolve the compressed manifold with relatively small
+	reconstruction error. In these regimes, the dominant instability modes
+	remain weakly coupled and the manifold evolution remains sufficiently
+	regular for smooth latent operators to track accurately.
+	
+	As the breakup dynamics approach the critical instability regime,
+	however, the latent trajectories become increasingly difficult to
+	propagate. Secondary perturbation harmonics begin interacting strongly
+	with the evolving neck geometry, producing correlated multiscale
+	structures and rapidly accelerating instability growth. Small latent
+	propagation errors therefore amplify rapidly over time, leading to
+	trajectory drift and degradation of the reconstructed interface
+	evolution.
+	
+	This behavior becomes particularly visible near the nonlinear transition
+	region identified previously through the instability amplification
+	scaling law. The same critical regimes associated with rapid velocity
+	growth also correspond to the onset of latent propagation failure under
+	compressed evolution conditions.
+	
+	The resulting degradation suggests that the dominant difficulty is not
+	merely dimensional compression of the instability manifold itself, but
+	rather accurate temporal propagation of strongly coupled nonlinear
+	latent trajectories.
+	
+	\subsection{1 Error Amplification in Latent Propagation}
+	
+	\(\begin{array}{r}
+		\mathbf{a}_{n + 1} = F\left( \mathbf{a}_{n};\theta_{F} \right)
+	\end{array}\) (70)
+	
+	\(\begin{array}{r}
+		\mathbf{e}_{n} = \mathbf{a}_{n} - {\widehat{\mathbf{a}}}_{n},\quad\quad{\widehat{\mathbf{a}}}_{n + 1} = F\left( {\widehat{\mathbf{a}}}_{n};\theta_{F} \right)
+	\end{array}\) (71)
+	
+	\(\begin{array}{r}
+		\mathbf{e}_{n + 1} \approx J_{F}\left( \mathbf{a}_{n} \right)\mathbf{e}_{n},\quad\quad J_{F} = \frac{\partial F}{\partial\mathbf{a}}
+	\end{array}\) (72)
+	
+	If the dominant singular value of the local Jacobian JF exceeds unity
+	over part of the trajectory, small latent errors can be amplified from
+	one step to the next. This provides a mathematical interpretation of
+	trajectory drift near strongly coupled regimes.
+	
+	This distinction between geometric compressibility and temporal
+	propagatability forms the central motivation for introducing entangled
+	quantum latent evolution in the following section.
+	
+	\section{Adaptive-QNIEA: Variational Quantum Latent Propagation}
+	
+	5.1 Motivation for Adaptive-QNIEA and Entangled Latent Evolution
+	
+	The reduced-order analysis presented in the previous section revealed an
+	important feature of nonlinear capillary breakup dynamics. Even during
+	strongly nonlinear instability evolution, the instability manifolds
+	remain highly compressible when projected into suitable latent
+	coordinates. However, although the geometric structure of the manifold
+	remains comparatively compact, the temporal propagation of the manifold
+	becomes increasingly unstable once multiscale perturbation coupling
+	emerges near the critical breakup regime.
+	
+	The classical latent propagator begins exhibiting trajectory drift,
+	reconstruction degradation, and loss of correlated instability structure
+	once nonlinear coupling intensifies. These failures become particularly
+	severe near the transition regimes associated with rapid velocity
+	amplification, localized curvature acceleration, and strongly coupled
+	harmonic interactions.
+	
+	Motivated by these observations, a new physics-informed quantum latent
+	evolution framework termed Adaptive-QNIEA (Adaptive Quantum Nonlinear
+	Instability Evolution Architecture) was developed to investigate whether
+	entangled latent representations can preserve correlated nonlinear
+	manifold structure more effectively under identical reduced-order
+	compression constraints.
+	
+	Rather than evolving the full fluid field directly, Adaptive-QNIEA maps
+	compressed latent coordinates into entangled quantum states and
+	propagates them using trainable variational quantum circuits. In this
+	framework, the instability evolution becomes a trajectory through an
+	entangled latent Hilbert space capable of representing strongly coupled
+	correlations between nonlinear instability modes.
+	
+	The central motivation behind Adaptive-QNIEA is therefore not simply
+	dimensional compression. Instead, the framework is designed specifically
+	to address the increasing temporal propagation difficulty that emerges
+	once multiscale instability interactions become dominant near singular
+	breakup conditions.
+	
+	The underlying hypothesis is that entangled latent evolution may
+	preserve correlated nonlinear structure more robustly than smooth
+	classical latent propagators once strongly coupled instability manifolds
+	begin forming near criticality.
+	
+	5.2 Adaptive-QNIEA Latent State Encoding
+	
+	The reduced latent coordinates extracted from the POD instability
+	manifold were encoded into parameterized quantum states using rotational
+	gate embeddings. Given a latent coordinate vector
+	
+	\begin{equation}
+		a(t) = \left( a_{1}(t),a_{2}(t),\ldots,a_{r}(t) \right)
+	\end{equation}
+	
+	the compressed instability manifold was mapped into an entangled quantum
+	representation through parameterized rotational operators acting across
+	multiple qubits.
+	
+	The initial Adaptive-QNIEA encoding layer consisted primarily of
+	rotational gates of the form
+	
+	\(Ry(\theta) = \ \left\lbrack \cos\left( \frac{\theta}{2} \right)\ \  - \sin\left( \frac{\theta}{2} \right);\ \sin\left( \frac{\theta}{2} \right)\ \cos\left( \frac{\theta}{2} \right) \right\rbrack\)
+	(73)
+	
+	\(Rz(\varphi) = \ diag\left( e^{- \frac{i\varphi}{2}},\ e^{\frac{i\varphi}{2}} \right)\)
+	(74)
+	
+	\(\begin{array}{r}
+		{CNOT} = \left| 0\rangle\left\langle 0| \otimes I + |1 \right\rangle\langle 1 \right| \otimes X
+	\end{array}\) (75)
+	
+	\begin{equation}
+		R_{y}\left( \theta_{i} \right),R_{z}\left( \phi_{i} \right)
+	\end{equation}
+	
+	where the rotation parameters were determined directly from the
+	normalized latent coordinates.
+	
+	This encoding transforms the reduced instability manifold into a quantum
+	state representation capable of evolving through entangled latent
+	interactions. Unlike purely classical latent propagation, the resulting
+	quantum representation allows correlated instability structures to
+	evolve simultaneously through nonlocal coupling pathways generated by
+	the entangling circuit architecture.
+	
+	To capture multiscale instability interactions, Adaptive-QNIEA
+	introduces entangling operations between neighboring latent modes using
+	controlled coupling operators. These entangling layers were designed
+	specifically to preserve correlated instability growth arising from
+	nonlinear harmonic interactions near breakup.
+	
+	An important design principle of Adaptive-QNIEA is that the circuit
+	structure remains aligned with the physical instability hierarchy
+	observed within the fluid manifold. Rather than treating the latent
+	representation as an abstract machine-learning embedding, the circuit
+	architecture is constructed to reflect the coupled instability transport
+	pathways emerging during nonlinear capillary evolution.
+	
+	Parameterized rotation-gate encodings and trainable quantum circuits are
+	standard ingredients of parameterized quantum computing {[}17, 19, 33,
+	34{]}.
+	
+	\subsection{1 Mathematical Form of Latent-State Encoding}
+	
+	\begin{equation}
+		\begin{array}{r}
+			{\widetilde{a}}_{i} = \frac{a_{i} - a_{i,\min}}{a_{i,\max} - a_{i,\min}},\quad\quad 0 \leq {\widetilde{a}}_{i} \leq 1
+		\end{array}
+	\end{equation}
+	
+	\(\begin{array}{r}
+		\theta_{i} = \pi{\widetilde{a}}_{i},\quad\quad\phi_{i} = 2\pi{\widetilde{a}}_{i}
+	\end{array}\) (77)
+	
+	\(\begin{array}{r}
+		\left| \psi_{0}\left( \mathbf{a} \right)\rangle = \bigotimes_{i = 1}^{q}R_{z}\left( \phi_{i} \right)R_{y}\left( \theta_{i} \right) \right|0\rangle
+	\end{array}\) (78)
+	
+	\(\begin{array}{r}
+		\left| \psi\left( \mathbf{a},\Theta \right)\rangle = U(\Theta) \right|\psi_{0}\left( \mathbf{a} \right)\rangle
+	\end{array}\) (79)
+	
+	The normalization maps each latent coefficient to a bounded gate
+	parameter. The tensor-product state is the separable starting point;
+	entangling gates subsequently introduce correlations between latent
+	modes.
+	
+	5.3 Adaptive-QNIEA Variational Evolution Circuit
+	
+	Following latent encoding, the quantum latent state was propagated using
+	a trainable Adaptive-QNIEA variational circuit composed of alternating
+	rotational and entangling layers.
+	
+	The variational evolution operator can be represented schematically as
+	
+	\begin{equation}
+		U(\Theta) = \prod_{\ell=1}^{L_c}U_{ent}^{(k)}U_{rot}^{(k)}\left( \Theta_{k} \right)
+	\end{equation}
+	
+	where \(U_{rot}\)denotes parameterized rotational evolution layers and
+	\(U_{ent}\)represents entangling evolution blocks coupling multiple
+	latent instability modes.
+	
+	The Adaptive-QNIEA architecture was designed specifically to model the
+	correlated evolution pathways observed within strongly nonlinear breakup
+	manifolds. In particular, separate variational blocks were associated
+	with:
+	
+	\begin{itemize}
+		\item
+		nonlinear instability amplification,
+		\item
+		multiscale perturbation modulation,
+		\item
+		correlated latent transport,
+		\item
+		secondary harmonic instability coupling,
+		\item
+		and localized curvature-driven acceleration.
+	\end{itemize}
+	
+	This physics-informed structure distinguishes Adaptive-QNIEA from
+	generic variational quantum classifiers or standard quantum
+	machine-learning architectures. The framework was instead constructed
+	specifically to model the strongly coupled latent evolution pathways
+	emerging near capillary singularity formation.
+	
+	The circuit architecture consists of:
+	
+	latent instability encoding layers,
+	\item
+	nonlinear rotational modulation blocks,
+	\item
+	entanglement coupling layers,
+	\item
+	phase perturbation evolution operators,
+	\item
+	adaptive variational transport layers,
+	\item
+	and final latent-state measurement operators.
+	
+	
+	Entanglement layers were implemented using chained controlled-NOT
+	operations between neighboring qubits to preserve correlated instability
+	interactions during latent propagation.
+	
+	The trainable variational parameters were optimized through latent
+	reconstruction loss minimization using reference CFD trajectories
+	extracted from the Basilisk simulations.
+	
+	Measurements performed on the evolved quantum state generated
+	reconstructed latent coordinates that were subsequently decoded back
+	into physical fluid representations through the reduced-order
+	reconstruction basis.
+	
+	The alternating rotational/entangling circuit construction follows the
+	general variational-circuit framework \cite{ref19}.
+	
+	\subsection{1 Variational Evolution and Measurement}
+	
+	\begin{equation}
+		\begin{array}{r}
+			U(\Theta) = \prod_{\mathcal{l =}1}^{N}U_{ent}^{\left( \mathcal{l} \right)}U_{rot}^{\left( \mathcal{l} \right)}\left( \theta_{\mathcal{l}} \right)
+		\end{array}
+	\end{equation}
+	
+	\(\begin{array}{r}
+		\left| \psi_{n + 1}\rangle = U\left( \Theta_{n} \right) \right|\psi_{n}\rangle
+	\end{array}\) (81)
+	
+	\(\begin{array}{r}
+		z_{j} = \left\langle \psi_{n + 1}\left| Z_{j} \right|\psi_{n + 1} \right\rangle
+	\end{array}\) (82)
+	
+	\(\begin{array}{r}
+		{\widehat{a}}_{j} = D_{j}\left( z_{1},\ldots,z_{q} \right)
+	\end{array}\) (83)
+	
+	Training minimizes the mismatch between decoded latent states and the
+	reference CFD trajectories. The circuit therefore acts as a
+	parameterized nonlinear transport map in the compressed state space
+	\cite{}.
+	
+	5.4 Adaptive-QNIEA Preservation of Correlated Instability Structure
+	
+	Comparative studies between the classical latent propagator and
+	Adaptive-QNIEA revealed distinct differences once the instability
+	evolution entered strongly nonlinear regimes.
+	
+	For weak perturbation amplitudes and early-stage instability growth,
+	both the classical and quantum latent propagators produced comparatively
+	similar reconstruction accuracy. In these regimes, the latent
+	trajectories remain relatively smooth and weakly coupled, allowing
+	classical reduced-order evolution to remain stable.
+	
+	As the instability evolution approaches the nonlinear transition regime,
+	however, the classical latent propagator begins exhibiting increasing
+	trajectory drift and degradation of correlated manifold structure. These
+	failures coincide directly with the onset of strong multiscale
+	perturbation coupling and rapid instability amplification identified
+	previously through the nonlinear scaling analysis.
+	
+	Under identical reduced-order compression conditions, Adaptive-QNIEA
+	produced lower reconstruction and generalization error relative to the
+	classical latent evolution framework.
+	
+	The classical reduced-order propagator yielded a
+	reconstruction/generalization error of approximately
+	
+	\begin{equation}
+		1.295 \times 10^{-3}
+	\end{equation}
+	
+	while Adaptive-QNIEA reduced the corresponding error to approximately
+	
+	\begin{equation}
+		6.34 \times 10^{-4}
+	\end{equation}
+	
+	under the same compressed latent evolution setting.
+	
+	The improvement becomes increasingly visible as nonlinear coupling
+	strength intensifies near breakup. In particular, Adaptive-QNIEA
+	preserved latent manifold structure more effectively once higher-order
+	harmonic perturbations generated strongly correlated instability
+	evolution pathways.
+	
+	The results suggest that entangled latent evolution preserves correlated
+	nonlinear instability structures more effectively once strongly coupled
+	breakup dynamics emerge near criticality.
+	
+	Importantly, the observed advantage does not imply universal superiority
+	of quantum latent propagation across all dynamical regimes. Rather, the
+	improvement appears specifically associated with regimes where
+	multiscale coupling and correlated latent interactions become dominant,
+	causing smooth classical latent evolution operators to lose stability
+	under compressed propagation constraints.
+	
+	The results therefore support the broader interpretation that nonlinear
+	singular fluid manifolds may remain geometrically compressible while
+	becoming increasingly difficult to propagate classically as correlated
+	multiscale coupling intensifies near breakup.
+	
+	Within this interpretation, Adaptive-QNIEA functions not merely as a
+	dimensional compression framework, but as an entangled latent transport
+	architecture designed specifically for strongly coupled nonlinear
+	instability evolution.
+	
+	\section{Physical Interpretation of Entangled Latent Manifolds}
+	
+	\section{1 Transition from Weakly Coupled to Correlated Breakup Dynamics}
+	
+	The nonlinear amplification results and latent propagation studies
+	together suggest that capillary breakup undergoes a transition from
+	weakly coupled instability evolution into a strongly correlated
+	multiscale regime near criticality.
+	
+	During the early stages of instability growth, the dominant perturbation
+	modes evolve comparatively independently. The instability manifold
+	therefore remains both geometrically compressible and temporally smooth,
+	allowing reduced-order classical propagators to evolve the latent
+	trajectories with relatively small reconstruction error.
+	
+	As the aspect ratio approaches the critical breakup region, however,
+	secondary perturbation harmonics begin interacting strongly with the
+	evolving neck geometry. Localized curvature amplification generates
+	rapid capillary acceleration, causing the instability evolution to
+	become increasingly sensitive to multiscale coupling pathways.
+	
+	This transition coincides directly with:
+	
+	\begin{itemize}
+		\item
+		rapid growth of the maximum instability velocity,
+		\item
+		accelerated neck thinning,
+		\item
+		increased perturbation sensitivity,
+		\item
+		and the onset of latent propagation drift.
+	\end{itemize}
+	
+	The latent manifold therefore develops increasingly correlated nonlinear
+	structure near singular breakup conditions.
+	
+	\section{2 Geometric Compressibility versus Temporal Propagatability}
+	
+	One of the central observations emerging from the present work is that
+	nonlinear instability manifolds may remain geometrically compact while
+	becoming progressively more difficult to propagate accurately in time.
+	
+	The POD compression analysis demonstrates that relatively few latent
+	modes remain sufficient to reconstruct the dominant instability
+	structures even near breakup. This indicates that the evolving manifold
+	itself remains low-dimensional despite the increasingly nonlinear
+	interface dynamics.
+	
+	However, although the manifold remains compressible geometrically, the
+	temporal evolution of the latent trajectories becomes increasingly stiff
+	once multiscale perturbation coupling intensifies.
+	
+	This distinction can be interpreted schematically as
+	
+	\begin{equation}
+		\text{Geometric~Compressibility} \neq \text{Temporal~Propagatability}
+	\end{equation}
+	
+	Near the critical breakup regime, small latent propagation errors
+	rapidly amplify through correlated instability interactions, causing
+	smooth classical latent evolution operators to lose stability under
+	compressed evolution conditions.
+	
+	The dominant challenge therefore shifts from dimensional reduction
+	itself toward accurate propagation of correlated nonlinear latent
+	trajectories.
+	
+	\section{3 Entangled Latent Evolution Near Criticality}
+	
+	The improved performance of the variational quantum latent propagator
+	suggests that entangled latent evolution may preserve correlated
+	manifold structure more effectively once nonlinear multiscale coupling
+	becomes dominant.
+	
+	Unlike smooth classical latent operators, the entangled quantum
+	representation allows multiple latent instability pathways to evolve
+	simultaneously through correlated Hilbert-space interactions generated
+	by the variational circuit architecture.
+	
+	The observed improvement appears particularly associated with: strongly
+	nonlinear instability amplification, multiscale perturbation coupling,
+	and rapidly evolving curvature-driven acceleration near breakup.
+	
+	These regimes correspond precisely to the regions where the classical
+	latent propagator begins exhibiting the largest trajectory drift and
+	reconstruction degradation.
+	
+	Importantly, the present results do not imply that quantum latent
+	evolution universally outperforms classical reduced-order propagation
+	across all dynamical systems. Instead, the results suggest that
+	entangled latent representations may become advantageous specifically
+	for systems whose latent dynamics develop strongly coupled correlated
+	structure under compressed evolution constraints.
+	
+	In the context of capillary breakup, the transition toward singularity
+	formation therefore appears to generate temporally stiff latent
+	manifolds whose correlated evolution becomes increasingly difficult for
+	smooth classical propagators to maintain accurately.
+	
+	\section{4 Broader Implications for Singular Fluid Dynamics}
+	
+	The present framework introduces a possible connection between nonlinear
+	singular fluid dynamics and entangled latent evolution within compressed
+	manifold representations.
+	
+	Many singular fluid systems including droplet pinch-off, jet breakup,
+	atomization, turbulent interface collapse, and multiphase fragmentation
+	involve strongly coupled multiscale interactions that generate rapidly
+	evolving correlated structures near singularity formation.
+	
+	Although these systems may remain partially compressible geometrically,
+	their temporal evolution may become increasingly difficult to propagate
+	accurately once nonlinear coupling intensifies across multiple spatial
+	and temporal scales.
+	
+	The present results suggest that entangled latent evolution frameworks
+	may provide an alternative strategy for evolving such compressed
+	nonlinear manifolds under strongly correlated dynamical conditions.
+	
+	More broadly, the work motivates future investigation into:
+	physics-informed quantum latent evolution, correlated manifold
+	transport, nonlinear singularity-aware reduced-order modeling, and
+	quantum representations of multiscale continuum dynamics.
+	
+	\section{Conclusion}
+	
+	\section{5 Mathematical Chain of the Proposed Framework}
+	
+	The mathematical chain is: conservation laws with capillary forcing →
+	capillary-pressure/inertial balance → capillary velocity and time scales
+	→ Rayleigh--Plateau reference criterion → nonlinear critical scaling of
+	Umax → POD compression → discrete latent propagation → variational
+	quantum evolution → decoded latent reconstruction. This makes explicit
+	which relations follow from continuum physics, which are fitted from
+	simulation data, and which define the proposed reduced-order quantum
+	architecture.
+	
+	This work introduced a unified framework connecting nonlinear capillary
+	instability physics, reduced-order latent evolution, and entangled
+	quantum manifold propagation for multiscale breakup dynamics near
+	singularity formation.
+	
+	High-resolution Basilisk simulations revealed that capillary bridge
+	breakup undergoes a strongly nonlinear transition regime near critical
+	aspect ratios. As the system approaches breakup, instability
+	amplification becomes increasingly sensitive to both geometric
+	confinement and perturbation coupling strength, leading to rapid
+	velocity growth, accelerated neck collapse, and strongly correlated
+	multiscale instability evolution. The instability dynamics were shown to
+	follow a nonlinear critical scaling relationship of the form
+	
+	\begin{equation}
+		U_{\max} \sim \left( \frac{L}{R}-\left( \frac{L}{R} \right)_{c} \right)^{\beta}
+	\end{equation}
+	
+	with a fitted amplification exponent of approximately
+	
+	\begin{equation}
+		\beta \approx 2.1
+	\end{equation}
+	
+	The results suggest the emergence of a strongly coupled instability
+	regime dominated by multiscale perturbation interactions and localized
+	curvature amplification near singular breakup conditions.
+	
+	A reduced-order latent evolution framework was subsequently developed
+	using compressed instability manifolds extracted from the simulation
+	data. Although the evolving breakup manifolds remained highly
+	compressible geometrically, the temporal evolution of the latent
+	trajectories became increasingly difficult to propagate accurately once
+	nonlinear coupling intensified near the critical transition regime.
+	
+	This distinction between geometric compressibility and temporal
+	propagatability emerged as one of the central observations of the
+	present work.
+	
+	To address the resulting latent propagation difficulty, a new
+	physics-informed variational quantum latent evolution framework termed
+	\paragraph{Adaptive-QNIEA} (Adaptive Quantum Nonlinear Instability
+	Evolution Architecture) was introduced using entangled latent-state
+	encoding and trainable variational quantum circuits specifically
+	designed for correlated instability transport.
+	
+	Rather than functioning as a generic quantum machine-learning
+	architecture, Adaptive-QNIEA was constructed to model the strongly
+	coupled latent evolution pathways emerging near capillary singularity
+	formation. The framework combines latent instability encoding, nonlinear
+	rotational evolution, multiscale perturbation coupling, entanglement
+	transport layers, and adaptive variational propagation within a unified
+	quantum latent evolution architecture.
+	
+	Under identical reduced-order compression constraints, the classical
+	latent propagator produced a reconstruction/generalization error of
+	approximately
+	
+	\begin{equation}
+		1.295 \times 10^{-3}
+	\end{equation}
+	
+	while Adaptive-QNIEA reduced the corresponding error to approximately
+	
+	\begin{equation}
+		6.34 \times 10^{-4}
+	\end{equation}
+	
+	during strongly nonlinear breakup evolution.
+	
+	The improvement became increasingly visible once multiscale perturbation
+	coupling intensified near the critical instability regime. In
+	particular, Adaptive-QNIEA preserved correlated latent manifold
+	structure more effectively once higher-order harmonic interactions
+	generated strongly coupled instability evolution pathways.
+	
+	Importantly, the observed improvement does not imply universal
+	superiority of quantum latent propagation across all dynamical systems.
+	Instead, the results suggest that entangled latent evolution may become
+	advantageous specifically for systems whose compressed latent dynamics
+	develop strongly correlated nonlinear structure that smooth classical
+	latent propagators struggle to maintain accurately.
+	
+	More broadly, the present results suggest that nonlinear singular fluid
+	manifolds may remain geometrically compact while becoming increasingly
+	difficult to evolve classically under compressed latent representations
+	near criticality.
+	
+	Beyond capillary breakup itself, the framework establishes a possible
+	connection between nonlinear singular fluid dynamics, correlated
+	manifold transport, and entangled latent evolution for multiscale
+	continuum systems. The work therefore motivates future exploration of:
+	
+	\begin{itemize}
+		\item
+		physics-informed quantum reduced-order modeling,
+		\item
+		correlated manifold evolution,
+		\item
+		singularity-aware latent propagation,
+		\item
+		adaptive entanglement transport architectures,
+		\item
+		and quantum representations of strongly coupled nonlinear continuum
+		dynamics.
+	\end{itemize}
+	
+	\section{Methods}
+	
+	\section{1 Basilisk Multiphase Simulations}
+	
+	All fluid simulations were performed using the Basilisk adaptive
+	multiphase flow solver under axisymmetric conditions. The incompressible
+	Navier--Stokes equations coupled with surface tension forcing were
+	solved using a finite-volume projection method together with adaptive
+	mesh refinement (AMR). The liquid interface was tracked using a
+	Volume-of-Fluid (VOF) representation.
+	
+	The simulated system consisted of a cylindrical liquid bridge of initial
+	radius \(R\)suspended between two coaxial boundaries separated by axial
+	distance \(L\). The breakup dynamics were parameterized by the aspect
+	ratio
+	
+	\begin{equation}
+		\frac{L}{R}
+	\end{equation}
+	
+	with simulations spanning the near-critical regime
+	
+	\begin{equation}
+		\frac{L}{R} \approx 7.0 - 7.6.
+	\end{equation}
+	
+	To generate multiscale instability coupling, the initial bridge
+	interface was seeded using harmonic perturbations with amplitudes
+	
+	\begin{equation}
+		\epsilon = 0.01,\ 0.02,\ 0.03.
+	\end{equation}
+	
+	Adaptive refinement levels were progressively increased near the
+	collapsing neck region to maintain stable resolution of high-curvature
+	structures approaching breakup.
+	
+	\section{2 Extraction of Instability Observables}
+	
+	Several dynamical observables were extracted from the simulations,
+	including:
+	
+	\begin{itemize}
+		\item
+		maximum velocity amplification \(U_{\max}\),
+		\item
+		minimum neck radius \(R_{\min}\),
+		\item
+		breakup time,
+		\item
+		and latent instability trajectories.
+	\end{itemize}
+	
+	The nonlinear instability amplification scaling law was obtained by
+	fitting the velocity maxima near the transition regime according to
+	
+	\begin{equation}
+		U_{\max} \sim \left( \frac{L}{R}-\left( \frac{L}{R} \right)_{c} \right)^{\beta}
+	\end{equation}
+	
+	where \((L/R)_{c}\)denotes the fitted critical aspect ratio and
+	\(\beta\)represents the nonlinear amplification exponent.
+	
+	\section{3 Reduced-Order Latent Compression}
+	
+	Simulation snapshots were compressed using Proper Orthogonal
+	Decomposition (POD). The evolving instability manifold was projected
+	into a reduced latent basis constructed from the dominant singular modes
+	of the flow field.
+	
+	The reduced-order latent representation is expressed as
+	
+	\begin{equation}
+		\mathbf{u}(x,t) \approx \bar{\mathbf{u}}(x) + \sum_{i = 1}^{r}a_{i}(t)\phi_{i}(x)
+	\end{equation}
+	
+	where \(\phi_{i}(x)\)denotes the POD basis functions and \(a_{i}(t)\)are
+	the corresponding latent coefficients.
+	
+	Latent trajectories extracted from the simulations were subsequently
+	used for both classical and quantum latent evolution studies.
+	
+	\section{4 Classical Latent Evolution}
+	
+	The classical reduced-order propagator evolved the latent coordinates
+	using trainable smooth latent evolution operators of the form
+	
+	\begin{equation}
+		\mathbf{a}(t + \Delta t)\mathcal{= F}\left( \mathbf{a}(t) \right)
+	\end{equation}
+	
+	where \(\mathbf{a}(t)\)denotes the latent state vector.
+	
+	The classical framework was evaluated by reconstructing the evolved
+	latent states back into physical fluid representations and comparing the
+	resulting trajectories against the original simulation data.
+	
+	\section{5 Variational Quantum Latent Propagation}
+	
+	The quantum latent propagator was implemented using Qiskit. Reduced
+	latent coordinates were encoded into parameterized quantum states using
+	rotational gate embeddings \cite{}. Entangling evolution layers
+	were introduced between latent modes using controlled multiqubit
+	coupling operations, consistent with variational-circuit approaches
+	\cite{}.
+	
+	Entangling evolution layers were introduced between latent modes using
+	controlled multiqubit coupling operations. The variational quantum
+	evolution circuit consisted of alternating rotational and entangling
+	layers parameterized by trainable circuit parameters.
+	
+	The variational evolution operator was represented schematically as
+	
+	\begin{equation}
+		U(\Theta) = \prod_{\ell=1}^{L_c}U_{ent}^{(k)}U_{rot}^{(k)}\left( \Theta_{k} \right)
+	\end{equation}
+	
+	where \(U_{rot}\)and \(U_{ent}\)denote rotational and entangling
+	evolution blocks, respectively.
+	
+	The evolved quantum latent states were measured and decoded back into
+	reduced latent coordinates for reconstruction and comparison against the
+	original CFD trajectories.
+	
+	\section{6 Error Metrics and Evaluation}
+	
+	Model performance was evaluated using reconstruction and generalization
+	mean-squared error (MSE) computed between reconstructed latent
+	trajectories and the corresponding reference simulation trajectories.
+	
+	Under identical reduced-order compression settings, the classical latent
+	propagator produced a reconstruction/generalization error of
+	approximately \(1.295 \times 10^{-3},\) while the variational quantum
+	latent propagator reduced the corresponding error to approximately
+	\(6.34 \times 10^{-4}.\) These results were used to evaluate the
+	ability of each framework to preserve correlated nonlinear instability
+	structures during compressed latent evolution near strongly coupled
+	breakup regimes.
+	
+	\subsection{1 Derivation of the Error Metric}
+	
+	\begin{equation}
+		\begin{array}{r}
+			MSE = \frac{1}{N}\sum_{n = 1}^{N}\left\| \mathbf{a}_{n} - {\widehat{\mathbf{a}}}_{n} \right\|_{2}^{2}
+		\end{array}
+	\end{equation}
+	
+	\begin{equation}
+		\begin{array}{r}
+			MSE = \frac{1}{Nd}\sum_{n = 1}^{N}{\sum_{j = 1}^{d}\left( a_{n,j} - {\widehat{a}}_{n,j} \right)^{2}}
+		\end{array}
+	\end{equation}
+	
+	\(\begin{array}{r}
+		Improvement = \frac{{MSE}_{c} - {MSE}_{Q}}{{MSE}_{c}} \times 100\%
+	\end{array}\) (86)
+	
+	\begin{equation}
+		\begin{array}{r}
+			Improvement = \frac{1.295 \times 10^{-3} - 6.34 \times 10^{-4}}{1.295 \times 10^{-3}} \times 100\% \approx 51.0\%
+		\end{array}
+	\end{equation}
+	
+	The reported QNIEA benchmark therefore corresponds to approximately
+	51.0\% lower MSE than the classical benchmark under the same
+	compressed-evolution setting. This is an empirical result for the
+	present simulation and circuit configuration, not a universal claim of
+	quantum advantage.
+	
+	\section*{Acknowledgements}
+	
+	The author acknowledges the open-source Basilisk fluid dynamics
+	framework for enabling high-resolution adaptive multiphase simulations
+	of nonlinear capillary breakup dynamics. The author also acknowledges
+	the Qiskit quantum computing framework for providing the variational
+	quantum circuit infrastructure used in the latent propagation studies.
+	
+	Computational resources used throughout this work supported the
+	generation of adaptive mesh refinement simulations, reduced-order latent
+	manifold extraction, and variational quantum latent evolution
+	experiments spanning multiple nonlinear instability regimes.
+	
+	The author further acknowledges the broader scientific communities
+	working in nonlinear fluid dynamics, reduced-order modeling, and
+	variational quantum computing, whose developments motivated several
+	aspects of the present interdisciplinary framework.
+	
+	\section*{Data Availability}
+	
+	The simulation datasets, reduced-order latent trajectories,
+	scaling-analysis results, and reconstruction benchmarks generated during
+	the present study are available from the author upon reasonable request.
+	
+	\section*{Code Availability}
+	
+	The Basilisk simulation scripts, reduced-order latent evolution
+	framework, and Qiskit-based variational quantum latent propagation
+	implementation developed for this work are available from the author
+	upon reasonable request.
+	
+	\section*{Author Contributions}
+	
+	The author conceived the project, designed the nonlinear instability
+	framework, performed the Basilisk simulations, developed the
+	reduced-order latent evolution methodology, implemented the variational
+	quantum latent propagator, analyzed the results, and wrote the
+	manuscript.
+	
+	\section*{Competing Interests}
+	
+	The author declares no competing interests.
+	
+	
+	\appendix
+	\section{Detailed mathematical derivations}
+	
+	\subsection{Continuum conservation laws and interfacial forcing}
+	Mass conservation is
+	\begin{equation}
+		\frac{\partial \rho}{\partial t}+\nabla\cdot(\rho\mathbf{u})=0.
+		\label{eq:mass}
+	\end{equation}
+	For constant density, \(\partial_t\rho=0\), and division by \(\rho\ne0\) gives
+	\begin{equation}
+		\nabla\cdot\mathbf{u}=0.
+		\label{eq:continuity}
+	\end{equation}
+	The Cauchy momentum equation is \(\rho D\mathbf{u}/Dt=\nabla\cdot\boldsymbol{\tau}+\mathbf{f}_\sigma\), with Newtonian stress \(\boldsymbol{\tau}=-p\mathbf I+2\mu\mathbf D\) and \(\mathbf D=(\nabla\mathbf u+\nabla\mathbf u^T)/2\). For constant \(\mu\) and incompressible flow, \(\nabla\cdot(2\mu\mathbf D)=\mu\nabla^2\mathbf u\), hence
+	\begin{equation}
+		\rho\left(\frac{\partial\mathbf u}{\partial t}+\mathbf u\cdot\nabla\mathbf u\right)
+		=-\nabla p+\mu\nabla^2\mathbf u+\mathbf f_\sigma.
+		\label{eq:navier-stokes}
+	\end{equation}
+	The normal stress jump across a static interface follows by balancing surface tension against the pressure traction:
+	\begin{equation}
+		p_\ell-p_g=\sigma\kappa.
+		\label{eq:laplace}
+	\end{equation}
+	In a continuum-surface-force representation the singular surface traction is distributed over the interface:
+	\begin{equation}
+		\mathbf f_\sigma=\sigma\kappa\,\delta_\Gamma\mathbf n.
+		\label{eq:csf}
+	\end{equation}
+	For a sphere \(\kappa=2/R\), whereas for a cylinder \(\kappa=1/R\); the sign depends on the chosen normal convention.
+	
+	\subsection{Characteristic velocity and time scales}
+	The capillary pressure scale is \(\Delta p_\sigma\sim\sigma/R_0\). Inertial acceleration scales as \(U^2/R_0\), so the associated inertial pressure scale is \(\Delta p_I\sim\rho U^2\). Equating these estimates,
+	\begin{align}
+		\rho U_{\mathrm{ci}}^2&\sim\frac{\sigma}{R_0},\\
+		U_{\mathrm{ci}}^2&\sim\frac{\sigma}{\rho R_0},\\
+		U_{\mathrm{ci}}&=\left(\frac{\sigma}{\rho R_0}\right)^{1/2}.
+		\label{eq:uci}
+	\end{align}
+	The inertial-capillary time follows from \(t_{\mathrm{ci}}\sim R_0/U_{\mathrm{ci}}\):
+	\begin{align}
+		t_{\mathrm{ci}}&=\frac{R_0}{\sqrt{\sigma/(\rho R_0)}}\\
+		&=\left(\frac{\rho R_0^3}{\sigma}\right)^{1/2}.
+		\label{eq:tci}
+	\end{align}
+	The viscous stress scale is \(\mu U/R_0\), and the capillary pressure-gradient scale is \(\sigma/R_0^2\). Balancing them,
+	\begin{align}
+		\frac{\mu U_\nu}{R_0}&\sim\frac{\sigma}{R_0^2},\\
+		U_\nu&\sim\frac{\sigma}{\mu},\\
+		t_\nu&\sim\frac{R_0}{U_\nu}=\frac{\mu R_0}{\sigma}.
+		\label{eq:tnu}
+	\end{align}
+	The Ohnesorge number is the ratio of viscous-capillary to inertial-capillary times:
+	\begin{align}
+		Oh&=\frac{t_\nu}{t_{\mathrm{ci}}}
+		=\frac{\mu R_0/\sigma}{\sqrt{\rho R_0^3/\sigma}}\\
+		&=\frac{\mu}{\sqrt{\rho\sigma R_0}}.
+		\label{eq:oh}
+	\end{align}
+	The Reynolds and Weber numbers based on \(U_{\mathrm{ci}}\) are
+	\begin{align}
+		Re_{\mathrm{ci}}&=\frac{\rho U_{\mathrm{ci}}R_0}{\mu}
+		=\frac{\sqrt{\rho\sigma R_0}}{\mu}=Oh^{-1},\\
+		We_{\mathrm{ci}}&=\frac{\rho U_{\mathrm{ci}}^2R_0}{\sigma}=1.
+		\label{eq:reweci}
+	\end{align}
+	The note-derived relation \(L/R_0=2Oh\) is reproduced as a relation from the supplied handwritten notes, not asserted as a universal stability criterion.
+	
+	\subsection{Nondimensional momentum equation}
+	Choose \(\mathbf{x}=R_0\mathbf{x}^*\), \(t=t_{\mathrm{ci}}t^*\), \(\mathbf u=U_{\mathrm{ci}}\mathbf u^*\), and \(p=(\sigma/R_0)p^*\). Substitute into Eq.~\eqref{eq:navier-stokes} and divide by \(\rho U_{\mathrm{ci}}^2/R_0=\sigma/R_0^2\):
+	\begin{equation}
+		\frac{\partial\mathbf u^*}{\partial t^*}+
+		\mathbf u^*\cdot\nabla^*\mathbf u^*
+		=-\nabla^*p^*+Oh\,\nabla^{*2}\mathbf u^*+\mathbf f_\sigma^*.
+		\label{eq:nondim}
+	\end{equation}
+	
+	\subsection{Rayleigh--Plateau reference condition}
+	For an axial wavelength \(\lambda\), \(k=2\pi/\lambda\). The ideal cylindrical-column condition \(kR_0<1\) implies
+	\begin{align}
+		\frac{2\pi R_0}{\lambda}&<1,\\
+		\lambda&>2\pi R_0.
+	\end{align}
+	Using \(L\) as the wavelength-scale proxy gives \(L/R_0>2\pi\). This idealized linear criterion is distinct from the finite-bridge nonlinear transition observed near \(L/R_0\simeq7.3\).
+	
+	\subsection{Axisymmetric curvature}
+	For an axisymmetric surface \(r=R(z)\), the curvature convention used here is
+	\begin{equation}
+		\kappa=\frac{1}{R\sqrt{1+R_z^2}}-\frac{R_{zz}}{(1+R_z^2)^{3/2}}.
+		\label{eq:curvature}
+	\end{equation}
+	For \(|R_z|\ll1\), Taylor expansion gives \((1+R_z^2)^{-1/2}\simeq1\) and \((1+R_z^2)^{-3/2}\simeq1\), so
+	\begin{equation}
+		\kappa\simeq\frac{1}{R}-R_{zz}.
+		\label{eq:curvature-small}
+	\end{equation}
+	For \(R(z)=R_0+\epsilon\cos(kz)\), \(R_{zz}=-\epsilon k^2\cos(kz)\), and first-order expansion of \(1/R\) yields
+	\begin{equation}
+		\frac1R\simeq\frac1{R_0}-\frac{\epsilon}{R_0^2}\cos(kz).
+	\end{equation}
+	Therefore, under this curvature convention,
+	\begin{equation}
+		\kappa\simeq\frac1{R_0}+\epsilon\left(k^2-\frac1{R_0^2}\right)\cos(kz).
+	\end{equation}
+	
+	\subsection{Critical scaling regression}
+	The empirical fit is \(U_{\max}=A(\Lambda-\Lambda_c)^\beta\), with \(\Lambda>\Lambda_c\). Taking logarithms gives
+	\begin{equation}
+		y_i=\ln U_{\max,i}=b+\beta x_i,\qquad
+		x_i=\ln(\Lambda_i-\Lambda_c),\quad b=\ln A.
+		\label{eq:logfit}
+	\end{equation}
+	Ordinary least squares minimizes
+	\begin{equation}
+		S(b,\beta)=\sum_{i=1}^N(y_i-b-\beta x_i)^2.
+	\end{equation}
+	The stationarity conditions \(\partial S/\partial b=0\) and \(\partial S/\partial\beta=0\) give
+	\begin{align}
+		\widehat{\beta}&=\frac{\sum_i(x_i-\bar{x})(y_i-\bar{y})}{\sum_i(x_i-\bar{x})^2},\\
+		\widehat b&=\bar y-\widehat\beta\,\bar x,\qquad \widehat A=e^{\widehat b}.
+	\end{align}
+	The coefficient of determination is
+	\begin{equation}
+		R^2=1-\frac{\sum_i(y_i-\widehat y_i)^2}{\sum_i(y_i-\bar y)^2}.
+	\end{equation}
+	For \(\Lambda_c=7.30\), \(\epsilon=0.02\), and \(\Lambda=\{7.40,7.50,7.60\}\), the supplied values \(U_{\max}=\{2.116,7.237,22.430\}\) give \(\beta=2.1086\), \(A\approx255.24\), and \(R^2=0.9842\). The three-point fit is sensitive to the assumed critical point and is treated as preliminary.
+	
+	\subsection{POD/SVD derivation}
+	Let snapshots be \(\mathbf x_j\in\mathbb R^m\) and \(X=[\mathbf x_1,\ldots,\mathbf x_n]\). Define the mean \(\bar{\mathbf x}=n^{-1}\sum_{j=1}^n\mathbf x_j\) and centered matrix \(X_c=X-\bar{\mathbf x}\mathbf 1^T\). Its singular value decomposition is
+	\begin{equation}
+		X_c=U\Sigma V^T.
+	\end{equation}
+	The spatial modes satisfy
+	\begin{equation}
+		X_cX_c^T\boldsymbol\phi_i=\lambda_i\boldsymbol\phi_i,\qquad \lambda_i=\sigma_i^2.
+	\end{equation}
+	Retaining \(r\) modes, \(\Phi_r=[\boldsymbol\phi_1,\ldots,\boldsymbol\phi_r]\), yields
+	\begin{align}
+		A_r&=\Phi_r^TX_c,\\
+		\widehat X&=\bar{\mathbf x}\mathbf 1^T+\Phi_rA_r.
+	\end{align}
+	The retained fluctuation-energy fraction is
+	\begin{equation}
+		E_r=\frac{\sum_{i=1}^r\sigma_i^2}{\sum_{i=1}^{\min(m,n)}\sigma_i^2}.
+	\end{equation}
+	POD optimizes reconstruction in the selected norm; it does not by itself guarantee accurate temporal propagation.
+	
+	\subsection{Latent error propagation}
+	For a discrete latent map \(\mathbf a_{k+1}=F(\mathbf a_k)\), let the state error be \(\mathbf e_k=\widehat{\mathbf a}_k-\mathbf a_k\). A first-order Taylor expansion gives
+	\begin{equation}
+		F(\mathbf a_k+\mathbf e_k)=F(\mathbf a_k)+J_F(\mathbf a_k)\mathbf e_k+O(\|\mathbf e_k\|^2),
+	\end{equation}
+	where \(J_F=\partial F/\partial\mathbf a\). Neglecting higher-order terms,
+	\begin{equation}
+		\|\mathbf e_{k+1}\|\lesssim\|J_F(\mathbf a_k)\|\,\|\mathbf e_k\|.
+	\end{equation}
+	Iteration yields
+	\begin{equation}
+		\|\mathbf e_K\|\lesssim\left(\prod_{k=0}^{K-1}\|J_F(\mathbf a_k)\|\right)\|\mathbf e_0\|.
+	\end{equation}
+	
+	\subsection{Quantum encoding and variational propagation}
+	For normalized latent coefficient \(\widetilde a_i\in[-1,1]\), define \(\theta_i=\pi\widetilde a_i\) and \(\phi_i=2\pi\widetilde a_i\). Rotation gates are
+	\begin{equation}
+		R_y(\theta)=\begin{pmatrix}\cos(\theta/2)&-\sin(\theta/2)\\\sin(\theta/2)&\cos(\theta/2)\end{pmatrix},\quad
+		R_z(\phi)=\begin{pmatrix}e^{-i\phi/2}&0\\0&e^{i\phi/2}\end{pmatrix}.
+	\end{equation}
+	The initial product encoding is
+	\begin{equation}
+		|\psi_0(\mathbf a)\rangle=\bigotimes_{i=1}^{n_q}R_z(\phi_i)R_y(\theta_i)|0\rangle.
+	\end{equation}
+	A CNOT gate maps \(|c,t\rangle\mapsto|c,c\oplus t\rangle\). A layered variational operator can be represented as
+	\begin{equation}
+		U(\boldsymbol\Theta)=\prod_{\ell=1}^{L_c}U_{\mathrm{ent}}^{(\ell)}U_{\mathrm{rot}}^{(\ell)}(\boldsymbol\theta_\ell),
+		\qquad |\psi_{k+1}\rangle=U(\boldsymbol\Theta)|\psi_k\rangle.
+	\end{equation}
+	For observable \(O_j\), ideal expectation and finite-shot estimator are
+	\begin{equation}
+		\langle O_j\rangle=\langle\psi|O_j|\psi\rangle,\qquad
+		\widehat{\langle O_j\rangle}=\frac1{N_s}\sum_{s=1}^{N_s}o_j^{(s)}.
+	\end{equation}
+	A decoder maps these measured features to latent coordinates. The precise circuit, observables, and decoder must match the implementation used to produce the reported results.
+	
+	\subsection{MSE and relative reduction}
+	For reference data \(X\in\mathbb R^{m\times n}\) and reconstruction \(\widehat X\),
+	\begin{equation}
+		\mathrm{MSE}=\frac1{mn}\sum_{i=1}^{m}\sum_{j=1}^{n}(X_{ij}-\widehat X_{ij})^2.
+	\end{equation}
+	With the reported values \(\mathrm{MSE}_{\mathrm{cl}}=1.295\times10^{-3}\) and \(\mathrm{MSE}_{Q}=6.34\times10^{-4}\),
+	\begin{align}
+		\eta&=100\frac{\mathrm{MSE}_{\mathrm{cl}}-\mathrm{MSE}_{Q}}{\mathrm{MSE}_{\mathrm{cl}}}\\
+		&=100\frac{1.295\times10^{-3}-6.34\times10^{-4}}{1.295\times10^{-3}}\approx51.0\%.
+	\end{align}
+	This is the relative MSE reduction for the reported setup, not by itself evidence of quantum advantage.
+	
+	\begin{thebibliography}{99}
+		\bibitem{ref1} Rayleigh, L. On the instability of jets. \emph{Proc. Lond. Math. Soc.} \textbf{10}, 4--13 (1878).
+		\bibitem{ref2} Plateau, J. \emph{Statique expérimentale et théorique des liquides soumis aux seules forces moléculaires}. Gauthier-Villars, Paris (1873).
+		\bibitem{ref3} Eggers, J. Universal pinching of 3D axisymmetric free-surface flow. \emph{Phys. Rev. Lett.} \textbf{71}, 3458--3460 (1993).
+		\bibitem{ref4} Eggers, J. \& Villermaux, E. Physics of liquid jets. \emph{Rep. Prog. Phys.} \textbf{71}, 036601 (2008).
+		\bibitem{ref5} Brenner, M. P., Shi, X. D. \& Nagel, S. R. Iterated instabilities during droplet fission. \emph{Phys. Rev. Lett.} \textbf{73}, 3391--3394 (1994).
+		\bibitem{ref6} Papageorgiou, D. T. On the breakup of viscous liquid threads. \emph{Phys. Fluids} \textbf{7}, 1529--1544 (1995).
+		\bibitem{ref7} Shi, X. D., Brenner, M. P. \& Nagel, S. R. A cascade of structure in a drop falling from a faucet. \emph{Science} \textbf{265}, 219--222 (1994).
+		\bibitem{ref8} Popinet, S. An accurate adaptive solver for surface-tension-driven interfacial flows. \emph{J. Comput. Phys.} \textbf{228}, 5838--5866 (2009).
+		\bibitem{ref9} Popinet, S. Numerical models of surface tension. \emph{Annu. Rev. Fluid Mech.} \textbf{50}, 49--75 (2018).
+		\bibitem{ref10} Prosperetti, A. \& Tryggvason, G. \emph{Computational Methods for Multiphase Flow}. Cambridge University Press (2007).
+		\bibitem{ref11} Lumley, J. L. The structure of inhomogeneous turbulent flows. In \emph{Atmospheric Turbulence and Radio Wave Propagation}, 166--178 (1967).
+		\bibitem{ref12} Holmes, P., Lumley, J. L., Berkooz, G. \& Rowley, C. W. \emph{Turbulence, Coherent Structures, Dynamical Systems and Symmetry}. Cambridge University Press (2012).
+		\bibitem{ref13} Rowley, C. W. \& Dawson, S. T. M. Model reduction for flow analysis and control. \emph{Annu. Rev. Fluid Mech.} \textbf{49}, 387--417 (2017).
+		\bibitem{ref14} Brunton, S. L. \& Kutz, J. N. \emph{Data-Driven Science and Engineering}. Cambridge University Press (2019).
+		\bibitem{ref15} Noack, B. R. et al. A hierarchy of low-dimensional models for the transient and post-transient cylinder wake. \emph{J. Fluid Mech.} \textbf{497}, 335--363 (2003).
+		\bibitem{ref16} Nielsen, M. A. \& Chuang, I. L. \emph{Quantum Computation and Quantum Information}. Cambridge University Press (2010).
+		\bibitem{ref17} Cerezo, M. et al. Variational quantum algorithms. \emph{Nat. Rev. Phys.} \textbf{3}, 625--644 (2021).
+		\bibitem{ref18} Schuld, M. \& Petruccione, F. \emph{Supervised Learning with Quantum Computers}. Springer (2018).
+		\bibitem{ref19} Benedetti, M., Lloyd, E., Sack, S. \& Fiorentini, M. Parameterized quantum circuits as machine learning models. \emph{Quantum Sci. Technol.} \textbf{4}, 043001 (2019).
+		\bibitem{ref20} Biamonte, J. et al. Quantum machine learning. \emph{Nature} \textbf{549}, 195--202 (2017).
+		\bibitem{ref21} Preskill, J. Quantum computing in the NISQ era and beyond. \emph{Quantum} \textbf{2}, 79 (2018).
+		\bibitem{ref22} Abraham, H. et al. Qiskit: An open-source framework for quantum computing (2019).
+		\bibitem{ref23} Lubasch, M. et al. Variational quantum algorithms for nonlinear problems. \emph{Phys. Rev. A} \textbf{101}, 010301 (2020).
+		\bibitem{ref24} Kyriienko, O., Paine, A. \& Elfving, V. E. Solving nonlinear differential equations with differentiable quantum circuits. \emph{Phys. Rev. A} \textbf{103}, 052416 (2021).
+		\bibitem{ref25} Perdikaris, P. et al. Physics-informed machine learning. \emph{Nat. Rev. Phys.} \textbf{3}, 422--440 (2021).
+		\bibitem{ref26} Karniadakis, G. E. et al. Physics-informed machine learning. \emph{Nat. Rev. Phys.} \textbf{3}, 422--440 (2021).
+		\bibitem{ref27} Kutz, J. N. Deep learning in fluid dynamics. \emph{J. Fluid Mech.} \textbf{814}, 1--4 (2017).
+		\bibitem{ref28} Brunton, S. L., Noack, B. R. \& Koumoutsakos, P. Machine learning for fluid mechanics. \emph{Annu. Rev. Fluid Mech.} \textbf{52}, 477--508 (2020).
+		\bibitem{ref29} Raissi, M., Perdikaris, P. \& Karniadakis, G. E. Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations. \emph{J. Comput. Phys.} \textbf{378}, 686--707 (2019).
+		\bibitem{ref30} Pope, S. B. \emph{Turbulent Flows}. Cambridge University Press (2000).
+		\bibitem{ref31} Eggers, J. Nonlinear dynamics and breakup of free-surface flows. \emph{Rev. Mod. Phys.} \textbf{69}, 865--929 (1997). doi:10.1103/RevModPhys.69.865.
+		\bibitem{ref32} Meseguer, J., Slobozhanin, L. A. \& Perales, J. M. A review on the stability of liquid bridges. \emph{Adv. Space Res.} \textbf{16}, 5--14 (1995). doi:10.1016/0273-1177(95)00126-Y.
+		\bibitem{ref33} Mitarai, K., Negoro, M., Kitagawa, M. \& Fujii, K. Quantum circuit learning. \emph{Phys. Rev. A} \textbf{98}, 032309 (2018). doi:10.1103/PhysRevA.98.032309.
+		\bibitem{ref34} Havlíček, V. et al. Supervised learning with quantum-enhanced feature spaces. \emph{Nature} \textbf{567}, 209--212 (2019). doi:10.1038/s41586-019-0980-2.
+		\bibitem{ref35} Brackbill, J. U., Kothe, D. B. \& Zemach, C. A continuum method for modeling surface tension. \emph{J. Comput. Phys.} \textbf{100}, 335--354 (1992). doi:10.1016/0021-9991(92)90240-Y.\end{thebibliography}
+\end{document}
