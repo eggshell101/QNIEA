@@ -1,0 +1,7 @@
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
+scikit-image==0.26.0
+qiskit==2.6.3
+qiskit-aer==0.18.4
+qsharp==1.31.0

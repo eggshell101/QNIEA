@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# full 3-D fields written by modelh3d.py, too large to store
+qcb/data/qcb_3d/single_*.npz
+qcb/data/qcb_3d/twin_*.npz
+qcb/data/qcb_3d/quad_*.npz
