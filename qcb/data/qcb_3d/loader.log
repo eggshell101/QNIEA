@@ -1,0 +1,7 @@
+{'chi': 2, 'nq': 10, 'cx': 27, 'per_unitary': 3.0, 'depth': 55}
+{'chi': 2, 'nq': 14, 'cx': 39, 'per_unitary': 3.0, 'depth': 79}
+{'chi': 4, 'nq': 10, 'cx': 152, 'per_unitary': 19.0, 'depth': 305}
+{'chi': 4, 'nq': 14, 'cx': 228, 'per_unitary': 19.0, 'depth': 457}
+{'chi': 8, 'nq': 10, 'cx': 665, 'per_unitary': 95.0, 'depth': 1317}
+{'chi': 8, 'nq': 14, 'cx': 1045, 'per_unitary': 95.0, 'depth': 2069}
+{'chi': 16, 'nq': 10, 'cx': 2538, 'per_unitary': 423.0, 'depth': 5017}

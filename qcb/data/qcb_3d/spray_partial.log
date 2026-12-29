@@ -1,0 +1,7 @@
+{'K': 1, 'seed': 0, 'R': 1.4434249869777338, 'sep_maxrank': 27, 'sep_params': 5826, 'morton_maxrank': 121, 'morton_params': 85938}
+{'K': 1, 'seed': 1, 'R': 1.4434249869777338, 'sep_maxrank': 28, 'sep_params': 6076, 'morton_maxrank': 125, 'morton_params': 92042}
+{'K': 2, 'seed': 0, 'R': 1.1456471713828198, 'sep_maxrank': 46, 'sep_params': 14774, 'morton_maxrank': 131, 'morton_params': 108272}
+{'K': 2, 'seed': 1, 'R': 1.1456471713828198, 'sep_maxrank': 43, 'sep_params': 13660, 'morton_maxrank': 124, 'morton_params': 104206}
+{'K': 4, 'seed': 0, 'R': 0.9093007625187401, 'sep_maxrank': 79, 'sep_params': 38012, 'morton_maxrank': 135, 'morton_params': 129298}
+{'K': 4, 'seed': 1, 'R': 0.9093007625187401, 'sep_maxrank': 80, 'sep_params': 36766, 'morton_maxrank': 157, 'morton_params': 151606}
+{'K': 8, 'seed': 0, 'R': 0.7217124934888669, 'sep_maxrank': 131, 'sep_params': 103698, 'morton_maxrank': 174, 'morton_params': 198698}

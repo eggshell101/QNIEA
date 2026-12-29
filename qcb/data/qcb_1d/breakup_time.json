@@ -1,0 +1,90 @@
+[
+ {
+  "seed": 1,
+  "tb_linear_max": 20.97,
+  "tb_linear_rms": 22.0738805799715,
+  "tb_quantum": 22.078399658203125,
+  "circuits": 14,
+  "p_success_last": 0.037841796875,
+  "tb_nonlinear_512": 20.08548608053749,
+  "tb_nonlinear_1024": 20.15071917606331,
+  "secs": 13.588179588317871
+ },
+ {
+  "seed": 2,
+  "tb_linear_max": 20.05,
+  "tb_linear_rms": 21.53739205586362,
+  "tb_quantum": 21.571502685546875,
+  "circuits": 14,
+  "p_success_last": 0.058349609375,
+  "tb_nonlinear_512": 19.3167714550961,
+  "tb_nonlinear_1024": 19.396473448353195,
+  "secs": 12.431737422943115
+ },
+ {
+  "seed": 3,
+  "tb_linear_max": 20.45,
+  "tb_linear_rms": 21.425675594975928,
+  "tb_quantum": 21.457366943359375,
+  "circuits": 14,
+  "p_success_last": 0.0579833984375,
+  "tb_nonlinear_512": 19.234648899293095,
+  "tb_nonlinear_1024": 19.30205622892205,
+  "secs": 12.715693712234497
+ },
+ {
+  "seed": 4,
+  "tb_linear_max": 18.09,
+  "tb_linear_rms": 19.37056906807129,
+  "tb_quantum": 19.365997314453125,
+  "circuits": 14,
+  "p_success_last": 0.1829833984375,
+  "tb_nonlinear_512": 16.771735251835107,
+  "tb_nonlinear_1024": 16.833389689074842,
+  "secs": 12.662866830825806
+ },
+ {
+  "seed": 5,
+  "tb_linear_max": 18.57,
+  "tb_linear_rms": 20.66830996471026,
+  "tb_quantum": 20.718841552734375,
+  "circuits": 14,
+  "p_success_last": 0.0909423828125,
+  "tb_nonlinear_512": 17.91164822855034,
+  "tb_nonlinear_1024": 17.990297642605253,
+  "secs": 13.239972829818726
+ },
+ {
+  "seed": 6,
+  "tb_linear_max": 20.740000000000002,
+  "tb_linear_rms": 21.667084621537924,
+  "tb_quantum": 21.702423095703125,
+  "circuits": 14,
+  "p_success_last": 0.0489501953125,
+  "tb_nonlinear_512": 18.903959262371345,
+  "tb_nonlinear_1024": 18.961095239386133,
+  "secs": 13.2060546875
+ },
+ {
+  "seed": 7,
+  "tb_linear_max": 19.71,
+  "tb_linear_rms": 21.989103516996238,
+  "tb_quantum": 21.944122314453125,
+  "circuits": 14,
+  "p_success_last": 0.0423583984375,
+  "tb_nonlinear_512": 17.88635400048862,
+  "tb_nonlinear_1024": 17.929044975223896,
+  "secs": 12.363708019256592
+ },
+ {
+  "seed": 8,
+  "tb_linear_max": 19.18,
+  "tb_linear_rms": 21.48419886738111,
+  "tb_quantum": 21.433868408203125,
+  "circuits": 14,
+  "p_success_last": 0.0565185546875,
+  "tb_nonlinear_512": 18.981803284262373,
+  "tb_nonlinear_1024": 19.06088198591876,
+  "secs": 12.975011825561523
+ }
+]
