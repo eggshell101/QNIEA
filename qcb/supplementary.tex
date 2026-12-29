@@ -1,0 +1,353 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern,microtype}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{needspace,amsmath,amssymb,booktabs,longtable,array,xcolor,listings}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}\usepackage{xurl}
+\definecolor{cm}{HTML}{4F6F52}\definecolor{kw}{HTML}{1F4E89}\definecolor{st}{HTML}{9A3B3B}
+\lstset{basicstyle=\ttfamily\footnotesize,keywordstyle=\color{kw},commentstyle=\color{cm},stringstyle=\color{st},breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,frame=tb,framerule=0.4pt,rulecolor=\color{black!40},showstringspaces=false,captionpos=t,aboveskip=1em,belowskip=1em,upquote=true}
+\renewcommand{\thesection}{S\arabic{section}}\renewcommand{\lstlistingname}{Listing}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.6em}
+\title{\bfseries Supplementary material\\[0.3em]\large A quantum algorithm for capillary breakup and its end-to-end cost}
+\author{Kantipudi Charan Sai Sree}\date{}
+\begin{document}\maketitle
+
+\section{What this file covers}
+The paper rests on a set of Python scripts and the data they produce. This file explains where everything sits, what each script does, how to run it, and which script makes which figure or table. Section~\ref{s:code} prints the parts of the code that carry the method. The full code and data are at \url{https://github.com/eggshell101/QNIEA}, in the folder \texttt{qcb/}.
+
+Two names differ between paper and code. The Carleman level is $J$ in the paper and \texttt{K} in the code. The success probability is $p$ in the paper and \texttt{a} in the amplitude-estimation scripts.
+
+\section{File structure}
+\begin{lstlisting}[frame=none]
+qcb/
+  README.md                  short guide to this folder
+  requirements.txt           Python packages and the versions used
+  supplementary.pdf          this file (source: supplementary.tex)
+  scripts/
+    figstyle.py              plotting style shared by the figures
+    fig_circuits.py          Figure 1
+    graphical_abstract.py    graphical abstract
+    qcb_1d/                  slender-jet solver, linear circuit, 1-D compression
+    qcb_ext/                 amplitude estimation, noise, 60-case study, variational step
+    qcb_carleman/            Carleman linearisation, one-shot and restarted
+    qcb_3d/                  3-D Navier-Stokes runs, bond dimensions, cost rule
+    qcb_ft/                  checks of the error bounds, fault-tolerant cost, statistics
+  data/                      outputs and logs, one folder per script folder
+  figures/                   every figure as PDF and PNG
+\end{lstlisting}
+Every script folder writes to the data folder of the same name, and has its own short \texttt{README.md}.
+
+\section{How to run the code}
+We used Python 3.13 with the versions listed in \texttt{requirements.txt}. Install them, then run each script from its own folder:
+\begin{lstlisting}[language=bash]
+pip install -r requirements.txt
+cd scripts/qcb_1d
+python qcb_linear_circuit.py
+python fig_qcb.py .. ../../data/qcb_1d
+\end{lstlisting}
+Most scripts finish within about a minute on four CPU cores. Three jobs take longer. The slender-jet reference run at $N=2048$ takes about 25 minutes, the 60 nonlinear runs in \nolinkurl{qcb_calib.py} take about an hour on two cores, and each three-dimensional run on the fine grid takes about 1.5 hours. Their outputs are stored in \texttt{data/}, so the figures can be redrawn without repeating them. The exceptions are the two three-dimensional figures and the graphical abstract, which need the full fields.
+
+The full three-dimensional fields are about 370 MB and are not in the repository. Running \texttt{modelh3d.py} recreates them. Four key frames per configuration are stored in \nolinkurl{data/qcb_3d/fields_3d_fine_keyframes.npz}.
+
+\section{What each file does}
+\subsection*{\texttt{scripts/}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}}
+\toprule
+File & What it does & Writes\\
+\midrule\endhead
+\nolinkurl{figstyle.py} & Fonts, colours and the \texttt{save} function shared by the figures. & nothing\\[2pt]
+\nolinkurl{fig_circuits.py} & Draws the two circuits: the linear stage and the staircase loader. & Fig. 1\\[2pt]
+\nolinkurl{graphical_abstract.py} & Draws the graphical abstract. Takes the full field file \nolinkurl{single_256.npz} as its argument. & \nolinkurl{graphical_abstract.png} \newline \nolinkurl{graphical_abstract.pdf}\\[2pt]
+\bottomrule
+\end{longtable}
+\subsection*{\texttt{scripts/qcb\_1d/}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}}
+\toprule
+File & What it does & Writes\\
+\midrule\endhead
+\nolinkurl{qcb_core.py} & The library the other scripts import. Holds the slender-jet solver (\texttt{SlenderJet}) and the matrix-product tools (\texttt{tt\_svd}, \texttt{tt\_full}, \texttt{qtt\_project}). & nothing\\[2pt]
+\nolinkurl{run_reference.py} & Runs the slender-jet equations on a uniform grid to a neck radius of 0.02. Argument: $N$. & \nolinkurl{ref_N{N}.npz}\\[2pt]
+\nolinkurl{run_qtt.py} & Runs the same solver but projects $A$ and $v$ onto bond dimension $\chi$ after every step. Arguments: $N$, $\chi$. & \nolinkurl{qtt_N{N}_chi{chi}.npz}\\[2pt]
+\nolinkurl{qcb_linear_circuit.py} & Builds the linear-stage circuit in Qiskit, checks it against the exact Fourier solution, counts gates and runs it with shots. & \nolinkurl{linear_circuit.json}\\[2pt]
+\nolinkurl{qcb_breakup_time.py} & Reads the breakup time from the circuit for eight random disturbances and compares it with the nonlinear solver. & \nolinkurl{breakup_time.json}\\[2pt]
+\nolinkurl{qcb_compression.py} & Counts the numbers needed to store a profile in four formats. Arguments: input and output files. & \nolinkurl{compression_N1024.json}\\[2pt]
+\nolinkurl{fig_qcb.py} & Draws the linear-stage and compression figures. & Figs. 2 and 4\\[2pt]
+\bottomrule
+\end{longtable}
+\subsection*{\texttt{scripts/qcb\_ext/}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}}
+\toprule
+File & What it does & Writes\\
+\midrule\endhead
+\nolinkurl{qcb_ae.py} & Builds the Grover operator from the compiled circuit, applies it up to 512 times and runs maximum-likelihood amplitude estimation. & \nolinkurl{ae.json}\\[2pt]
+\nolinkurl{qcb_ae_vs_a.py} & Measures the error constant ($\approx18$) against the target probability. & \nolinkurl{ae_vs_a.json}\\[2pt]
+\nolinkurl{qcb_noise.py} & Adds depolarizing noise to the linear circuit and extrapolates to zero noise. & \nolinkurl{noise.json}\\[2pt]
+\nolinkurl{qcb_calib.py} & Runs the 60 nonlinear cases, $\mathit{Oh}=0.01$ to 1. & \nolinkurl{calib_runs.json}\\[2pt]
+\nolinkurl{calib_fit.py} & Fits and cross-validates the breakup-time corrections, including the fixed shift $\Delta=2.2$. & \nolinkurl{calib_fit.json}\\[2pt]
+\nolinkurl{qcb_variational2.py} & Runs the variational step at gate level with finite shots. Argument: $b$, with $\chi=2^b$. & \nolinkurl{var_steps_b{b}.json}\\[2pt]
+\nolinkurl{fig_ext.py} & Draws the noise, breakup-time and variational-step figures. & Figs. 3 and 5\\[2pt]
+\bottomrule
+\end{longtable}
+\subsection*{\texttt{scripts/qcb\_carleman/}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}}
+\toprule
+File & What it does & Writes\\
+\midrule\endhead
+\nolinkurl{carleman_test.py} & Expands once about $h=1$ and raises the level. Set \texttt{M}, \texttt{KMAX}, \texttt{AMP}, \texttt{T} and \texttt{OUT} as environment variables. & \nolinkurl{carl_M*_a*.json}\\[2pt]
+\nolinkurl{carleman_restart.py} & Restarts the expansion about the current state, without shot noise. & file named in \texttt{OUT}\\[2pt]
+\nolinkurl{restart_convergence.sh} & Runs \nolinkurl{carleman_restart.py} for the 18 combinations of modes, level and interval. & \nolinkurl{conv/*.json}\\[2pt]
+\nolinkurl{carleman_gate.py} & Compiles the one-ancilla circuit for each restart and runs it with finite shots. & \nolinkurl{carleman_gate.json}\\[2pt]
+\nolinkurl{carleman_cost.py} & Counts circuit runs, CNOTs and classical work. & \nolinkurl{carleman_cost.json}\\[2pt]
+\nolinkurl{fig_carleman.py} & Draws the Carleman figure and collects the shot statistics. & Fig. 6, \nolinkurl{gate_stats.json}\\[2pt]
+\nolinkurl{carleman_tb.py} & Extra test, not used in the paper: breakup times from the thinning rate of the neck, single-mode cases. & \nolinkurl{carleman_tb.json}\\[2pt]
+\nolinkurl{readouts.py} & Extra test, not used in the paper: compares readout formulas on the output of \nolinkurl{carleman_tb.py}. & screen\\[2pt]
+\nolinkurl{rate_readout_60.py} & Extra test, not used in the paper: the same idea on the 60 random cases. & \nolinkurl{rate_readout_60.json}\\[2pt]
+\bottomrule
+\end{longtable}
+\subsection*{\texttt{scripts/qcb\_3d/}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}}
+\toprule
+File & What it does & Writes\\
+\midrule\endhead
+\nolinkurl{modelh3d.py} & Solves the three-dimensional Navier--Stokes and Cahn--Hilliard equations. Arguments: case (\texttt{single}, \texttt{twin}, \texttt{quad}), axial points, end time, time step. & \nolinkurl{{case}_{nz}.npz}\\[2pt]
+\nolinkurl{tt3d.py} & Tensor-train tools for 3-D fields: qubit orderings, compression, products and rounding, with timing. & nothing\\[2pt]
+\nolinkurl{analyse_chi.py} & Finds the bond dimension needed at a given maximum error in every snapshot. & \nolinkurl{*_chi.json}\\[2pt]
+\nolinkurl{spray.py} & Builds synthetic sprays of 1 to 128 drops and measures their bond dimension. & \nolinkurl{spray_chi.json}\\[2pt]
+\nolinkurl{qloader.py} & Compiles the loader unitaries and counts their CNOTs. & \nolinkurl{loader_counts.json}\\[2pt]
+\nolinkurl{cost_model.py} & Applies the comparison rule of \texttt{PROTOCOL.md} to the measured bond dimensions. & \nolinkurl{cost_rule.json} \newline \nolinkurl{cost_rule_fixedwidth.json}\\[2pt]
+\nolinkurl{fig_3d.py} & Draws the interface renderings and the bond-dimension and cost figure. Needs the full fields. & Figs. 7 and 8\\[2pt]
+\bottomrule
+\end{longtable}
+\subsection*{\texttt{scripts/qcb\_ft/}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}}
+\toprule
+File & What it does & Writes\\
+\midrule\endhead
+\nolinkurl{theorem_check.py} & Builds the reduced circuit and checks Propositions 1 and 2 on the 60 cases. & \nolinkurl{theorem_check.json}\\[2pt]
+\nolinkurl{reduced_noise.py} & Repeats the noise study on the reduced circuit. & \nolinkurl{reduced_noise.json}\\[2pt]
+\nolinkurl{ft_estimate.py} & Calls the Azure Quantum resource estimator, which runs locally, and computes the breakup statistics by sampling and by the one-dimensional integral. & \nolinkurl{ft_estimate.json}\\[2pt]
+\nolinkurl{fig_ft.py} & Draws the cost figure. & Fig. 9\\[2pt]
+\bottomrule
+\end{longtable}
+\subsection*{\texttt{data/}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}}
+\toprule
+Folder & What it holds & Paper\\
+\midrule\endhead
+\nolinkurl{qcb_1d/} & Slender-jet profiles on uniform grids (\nolinkurl{ref_N*.npz}) and at fixed bond dimension (\nolinkurl{qtt_N*_chi*.npz}), the Basilisk profiles (\nolinkurl{basilisk_breakup.npz}), and the circuit and compression results. & Secs. 3.1 to 3.3\\[2pt]
+\nolinkurl{qcb_ext/} & Amplitude estimation, noise, the 60 breakup times with their fits, and the variational steps. & Secs. 3.1, 3.2, 3.4\\[2pt]
+\nolinkurl{qcb_carleman/} & Single-expansion runs, the 18 restarted runs in \texttt{conv/}, and the shot-based runs. & Sec. 3.5\\[2pt]
+\nolinkurl{qcb_3d/} & Bond dimensions, loader counts, cost tables, key frames of the fields, and the comparison rule (\texttt{PROTOCOL.md}). & Secs. 3.6, 3.7\\[2pt]
+\nolinkurl{qcb_ft/} & Checks of the propositions and the fault-tolerant estimates. & Secs. 3.1, 3.8\\[2pt]
+\bottomrule
+\end{longtable}
+
+\Needspace{24\baselineskip}
+\section{Where each table and figure comes from}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}}
+\toprule Item & Script & File in \texttt{figures/} or \texttt{data/}\\ \midrule\endhead
+Fig. 1 & \nolinkurl{fig_circuits.py} & \nolinkurl{fig1_qcb_circuits}\\
+Fig. 2 & \nolinkurl{qcb_1d/fig_qcb.py} & \nolinkurl{fig2_linear_circuit}\\
+Fig. 3 & \nolinkurl{qcb_ext/fig_ext.py} & \nolinkurl{fig3_noise_breakup_time}\\
+Fig. 4 & \nolinkurl{qcb_1d/fig_qcb.py} & \nolinkurl{fig4_compressed_breakup}\\
+Fig. 5 & \nolinkurl{qcb_ext/fig_ext.py} & \nolinkurl{fig5_variational_step}\\
+Fig. 6 & \nolinkurl{qcb_carleman/fig_carleman.py} & \nolinkurl{fig6_carleman}\\
+Fig. 7 & \nolinkurl{qcb_3d/fig_3d.py} & \nolinkurl{fig7_3d_breakup}\\
+Fig. 8 & \nolinkurl{qcb_3d/fig_3d.py} & \nolinkurl{fig8_3d_bond_dimension_cost}\\
+Fig. 9 & \nolinkurl{qcb_ft/fig_ft.py} & \nolinkurl{fig9_fault_tolerant}\\
+Table 1 & \nolinkurl{qcb_1d/run_reference.py} \newline \nolinkurl{qcb_1d/run_qtt.py} & \nolinkurl{qcb_1d/ref_N*.npz} \newline \nolinkurl{qcb_1d/qtt_N*_chi*.npz}\\
+Table 2 & \nolinkurl{qcb_3d/cost_model.py} & \nolinkurl{qcb_3d/cost_rule.json}\\
+Table 3 & \nolinkurl{qcb_ft/ft_estimate.py} & \nolinkurl{qcb_ft/ft_estimate.json}\\
+\bottomrule\end{longtable}
+
+\section{The central pieces of code}
+\label{s:code}
+These listings are copied from the scripts without changes.
+
+\subsection*{The linear stage}
+\texttt{response} returns the exact slender-jet growth $G_k(t)$ of a mode released from rest. \texttt{build\_circuit} loads the disturbance, applies the Fourier transform, rotates one ancilla by $\theta_k=2\arccos(G_k/G_{\max})$ and transforms back. The growth factor is $G_{\max}\sqrt p$, with $p$ the probability of ancilla outcome 0.
+\begin{lstlisting}[language=Python,caption={Slender-jet response and the linear-stage circuit. \texttt{qcb\_1d/qcb\_linear\_circuit.py}}]
+def response(k, t, Oh=OH):
+    """eta_k(t)/eta_k(0) for the linearised slender-jet equations, eta_t(0)=0.
+    lambda^2 + 3 Oh k^2 lambda - k^2 (1-k^2)/2 = 0."""
+    k = np.asarray(k, float)
+    b = 3 * Oh * k**2
+    c = -0.5 * k**2 * (1 - k**2)
+    disc = np.sqrt((b**2 - 4 * c).astype(complex))
+    l1, l2 = (-b + disc) / 2, (-b - disc) / 2
+    with np.errstate(invalid='ignore', divide='ignore'):
+        G = (l1 * np.exp(l2 * t) - l2 * np.exp(l1 * t)) / (l1 - l2)
+    G = np.where(np.abs(l1 - l2) < 1e-14, 1.0, G)
+    return np.real(G)
+
+def build_circuit(eta0, t, inverse_qft=True, measure=False):
+    N = eta0.size; n = int(np.log2(N))
+    G = response(wavenumbers(N), t)
+    Gmax = np.abs(G).max()
+    theta = 2 * np.arccos(np.clip(G / Gmax, -1, 1))
+    qc = QuantumCircuit(n + 1, n + 1 if measure else 0)
+    sysq = list(range(n)); anc = n
+    qc.append(StatePreparation(eta0 / np.linalg.norm(eta0)), sysq)
+    qc.append(QFTGate(n), sysq)
+    qc.append(UCRYGate(list(theta)), [anc] + sysq)
+    if inverse_qft:
+        qc.append(QFTGate(n).inverse(), sysq)
+    if measure:
+        qc.measure(list(range(n + 1)), list(range(n + 1)))
+    return qc, Gmax
+\end{lstlisting}
+\subsection*{The reduced circuit}
+Only the energy fractions $w_m$ enter the growth factor. This circuit loads $\sqrt{w_m}$ on five qubits with a tree of rotations and needs no Fourier transform, so its size does not depend on the grid.
+\begin{lstlisting}[language=Python,caption={The grid-independent circuit of Proposition 1. \texttt{qcb\_ft/theorem\_check.py}}]
+def tree_angles(amp):
+    """R_y angles of the binary-tree loader for a real non-negative vector (2^kappa - 1 rotations)."""
+    out = []; v = amp.copy()
+    while v.size > 1:
+        r = np.hypot(v[0::2], v[1::2]); out.append(2*np.arctan2(v[1::2], v[0::2])); v = r
+    return out[::-1]
+
+def reduced_circuit(w, t, Oh, pert=0.0, rng=None):
+    G = response(km, t, Oh); G = np.where(w > 0, G, 0); Gm = np.abs(G).max()
+    qc = QuantumCircuit(KAP+1); jig = (lambda a: a + pert*rng.choice([-1, 1], size=a.shape)) if pert else (lambda a: a)
+    for lev, a in enumerate(tree_angles(np.sqrt(w))):
+        q = KAP-1-lev; a = jig(a)
+        if lev == 0: qc.ry(a[0], q)
+        else: qc.append(UCRYGate(list(a)), [q] + list(range(q+1, KAP)))
+    qc.append(UCRYGate(list(jig(2*np.arccos(np.clip(G/Gm, -1, 1))))), [KAP] + list(range(KAP)))
+    return qc, Gm
+\end{lstlisting}
+\subsection*{Amplitude estimation}
+The estimator maximises the likelihood of the observed counts over the angle $\theta_p$, first on a grid and then with a local search.
+\begin{lstlisting}[language=Python,caption={Grover operator and maximum-likelihood estimator. \texttt{qcb\_ext/qcb\_ae.py}}]
+def grover_parts(n, t):
+    N = 2**n; eta0 = initial_perturbation(N)
+    A, Gmax = build_circuit(eta0, t)
+    A = transpile(A, basis_gates=['cx', 'u'], optimization_level=1)
+    anc = n
+    Sg = QuantumCircuit(n+1); Sg.x(anc); Sg.z(anc); Sg.x(anc)          # -1 on ancilla |0>
+    S0 = QuantumCircuit(n+1); S0.x(range(n+1)); S0.h(n); S0.mcx(list(range(n)), n); S0.h(n); S0.x(range(n+1))
+    Q = QuantumCircuit(n+1); Q.compose(Sg, inplace=True); Q.compose(A.inverse(), inplace=True)
+    Q.compose(S0, inplace=True); Q.compose(A, inplace=True)
+    Q = transpile(Q, basis_gates=['cx', 'u'], optimization_level=1)
+    g_exact = np.linalg.norm(classical_linear(eta0, t)) / np.linalg.norm(eta0)
+    return A, Q, Gmax, g_exact
+
+def mlae(ms, hits, shots):
+    def nll(th):
+        P = np.clip(np.sin((2*np.asarray(ms)+1)*th)**2, 1e-15, 1-1e-15)
+        return -np.sum(hits*np.log(P) + (shots-hits)*np.log(1-P))
+    grid = np.linspace(1e-4, np.pi/2-1e-4, 20000)
+    # vectorised grid search then local refinement
+    M = (2*np.asarray(ms)+1)[:, None]
+    P = np.clip(np.sin(M*grid[None, :])**2, 1e-15, 1-1e-15)
+    L = -(hits[:, None]*np.log(P) + (shots-hits[:, None])*np.log(1-P)).sum(0)
+    i = int(np.argmin(L)); d = grid[1]-grid[0]
+    r = minimize_scalar(nll, bounds=(grid[max(i-1,0)], grid[min(i+1,len(grid)-1)]), method='bounded',
+                        options=dict(xatol=1e-12))
+    return np.sin(r.x)**2
+\end{lstlisting}
+\subsection*{Compression to a matrix-product state}
+A vector of length $2^n$ becomes $n$ small cores through a sequence of singular value decompositions. Setting \texttt{chi} caps the bond dimension.
+\begin{lstlisting}[language=Python,caption={Truncated sequential SVD. \texttt{qcb\_1d/qcb\_core.py}}]
+def tt_svd(f, chi=None, tol=0.0):
+    """Quantised tensor-train decomposition of a length-2^n vector.
+    Returns list of cores (r_{k-1}, 2, r_k). Truncation by max rank chi and/or
+    relative Frobenius tolerance tol (split evenly over the n-1 cuts)."""
+    f = np.asarray(f, float)
+    N = f.size
+    n = int(round(np.log2(N)))
+    assert 2**n == N
+    nrm = np.linalg.norm(f)
+    delta = tol * nrm / np.sqrt(max(n - 1, 1))
+    cores = []
+    r = 1
+    C = f.reshape(1, N)
+    for k in range(n - 1):
+        C = C.reshape(r * 2, -1)
+        U, s, Vt = np.linalg.svd(C, full_matrices=False)
+        # rank from tolerance
+        keep = len(s)
+        if delta > 0:
+            tail = np.sqrt(np.cumsum(s[::-1] ** 2))[::-1]  # tail[i] = ||s[i:]||
+            ok = np.where(tail <= delta)[0]
+            if len(ok):
+                keep = max(1, ok[0])
+        if chi is not None:
+            keep = min(keep, chi)
+        U, s, Vt = U[:, :keep], s[:keep], Vt[:keep]
+        cores.append(U.reshape(r, 2, keep))
+        C = s[:, None] * Vt
+        r = keep
+    cores.append(C.reshape(r, 2, 1))
+    return cores
+\end{lstlisting}
+\subsection*{The slender-jet equations}
+The right-hand side of the reference solver, for $A=h^2$ and $v$.
+\begin{lstlisting}[language=Python,caption={Slender-jet right-hand side. \texttt{qcb\_1d/qcb\_core.py}}]
+def rhs(self, A, v):
+    h = np.sqrt(np.maximum(A, 1e-12))
+    hz, hzz = self.ddz(h), self.d2z(h)
+    g = 1 + hz**2
+    kappa = 1 / (h * np.sqrt(g)) - hzz / g**1.5
+    dA = -self.ddz(A * v)
+    vz = self.ddz(v)
+    dv = -v * vz - self.ddz(kappa) + 3 * self.Oh * self.ddz(A * vz) / A
+    return dA, dv
+\end{lstlisting}
+\subsection*{Restarted Carleman linearisation}
+\texttt{carleman\_affine} assembles the matrix $A$ from the Taylor tensors about the current state. \texttt{dilation} embeds $e^{A\tau}/s$ in a unitary with one ancilla.
+\begin{lstlisting}[language=Python,caption={Assembly of the Carleman matrix. \texttt{qcb\_carleman/carleman\_restart.py}}]
+def carleman_affine(f0, F1, F2, F3, d, K):
+    """Levels 0..K; level 0 is the constant 1."""
+    Fs = {0: f0.reshape(d, 1), 1: F1, 2: F2, 3: F3}
+    dims = [1] + [d**j for j in range(1, K+1)]
+    blocks = [[None]*(K+1) for _ in range(K+1)]
+    for j in range(1, K+1):
+        for p, Fp in Fs.items():
+            src = j+p-1
+            if src < 0 or src > K: continue
+            out = None
+            for i in range(j):
+                t = kron(kron(identity(d**i, format='csr'), csr_matrix(Fp)), identity(d**(j-1-i), format='csr'), format='csr')
+                out = t if out is None else out + t
+            blocks[j][src] = out
+    for j in range(K+1):
+        if blocks[j][j] is None: blocks[j][j] = csr_matrix((dims[j], dims[j]))
+    return bmat(blocks, format='csr')
+\end{lstlisting}
+\begin{lstlisting}[language=Python,caption={One-ancilla dilation. \texttt{qcb\_carleman/carleman\_gate.py}}]
+def dilation(T):
+    I = np.eye(T.shape[0])
+    W, sv, Vt = np.linalg.svd(T); c = np.sqrt(np.clip(1 - sv**2, 0, None))
+    a = (W*c)@W.T; b = (Vt.T*c)@Vt
+    return np.block([[T, a], [b, -T.T]])
+\end{lstlisting}
+\subsection*{The three-dimensional solver}
+One time step of the coupled Navier--Stokes and Cahn--Hilliard equations.
+\begin{lstlisting}[language=Python,caption={One time step in three dimensions. \texttt{qcb\_3d/modelh3d.py}}]
+def step(self):
+    dt, eps, M, S = self.dt, self.eps, self.M, self.S
+    phih = self.f(self.phi)
+    gphi = self.grad(phih)
+    mu = self.phi**3 - self.phi + eps**2 * self.fi(self.k2 * phih)
+    # NS
+    uh = [self.f(u) for u in self.u]
+    rhs = []
+    for i in range(3):
+        gu = self.grad(uh[i])
+        adv = sum(self.u[j]*gu[j] for j in range(3))
+        fst = self.cs * mu * gphi[i]
+        rhs.append(self.f(-adv + fst) * self.mask)
+    uh = [(uh[i] + dt*rhs[i]) / (1 + dt*self.Oh*self.k2) for i in range(3)]
+    uh = self.project(uh)
+    self.u = [self.fi(u) for u in uh]
+    # CH (stabilised semi-implicit)
+    adv = sum(self.u[j]*gphi[j] for j in range(3))
+    nl = self.f(self.phi**3 - self.phi - S*self.phi)
+    num = phih - dt*self.f(adv)*self.mask - dt*M*self.k2*nl*self.mask
+    den = 1 + dt*M*self.k2*(S + eps**2*self.k2)
+    self.phi = self.fi(num / den)
+\end{lstlisting}
+
+\section{Reproducing the stored results}
+We reran the shorter scripts from a clean copy of the folder. The slender-jet runs on 128 and 256 points and the compressed run with $N=512$, $\chi=4$ returned the stored profiles exactly. The scripts for the linear circuit, the amplitude-estimation constant, the 60-case fits, the error bounds, the reduced-circuit noise and the gate-level Carleman runs returned the stored numbers as well, because their random seeds are fixed. Only the measured run times in \nolinkurl{ft_estimate.json}, and the crossover figures derived from them, change slightly from one run to the next.
+\end{document}
