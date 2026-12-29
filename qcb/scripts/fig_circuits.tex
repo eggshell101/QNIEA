@@ -1,0 +1,82 @@
+% Figure 1: the circuits used by QCB, drawn with quantikz.
+% Build from this folder: pdflatex -output-directory=../figures -jobname=fig1_qcb_circuits fig_circuits.tex
+\documentclass[border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,tikz}
+\usetikzlibrary{quantikz2}
+\newcommand{\QFT}{\mathrm{QFT}}
+% select line of a uniformly controlled gate (open square, as in Shende, Bullock and Markov)
+\newcommand{\sel}[1]{\ctrl[style={shape=rectangle,fill=white,draw=black,minimum size=4.6pt,inner sep=0pt}]{#1}}
+\newcommand{\pan}[2]{\textbf{(#1)}\enspace #2}
+\tikzset{slice/.append style={black!55,dashed},
+  every picture/.append style={line width=0.45pt}}
+\begin{document}\footnotesize
+\begin{minipage}{460.9pt}
+%------------------------------------------------------------ (a) and (b)
+\begin{minipage}[t]{0.5\linewidth}
+\pan{a}{Linear stage on the full grid}\\[5pt]
+\begin{quantikz}[row sep={19pt,between origins},column sep=7.4pt]
+\lstick[4]{$|0\rangle^{\otimes n}$} & \gate[4]{U_{\eta_0}} & \gate[4]{\QFT} & \sel{1} & \gate[4]{\QFT^{\dagger}} & \meter{} \\
+ & & & \sel{1} & & \meter{} \\
+ \setwiretype{n} & \vdots & & \ \vdots\  & & \vdots \\
+ & & & \sel{1}\wire[u][1]{q} & & \meter{} \\
+\lstick{$|0\rangle_a$} & & & \gate{R_y(\theta_k)} & & \meter{}\rstick{$p(t)$}
+\end{quantikz}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\pan{b}{Reduced circuit $W_K(t)$ for $K=20$}\\[5pt]
+\begin{quantikz}[row sep={17pt,between origins},column sep=4.5pt]
+\lstick{$|0\rangle$} & \gate{R_y} & \sel{1} & \sel{1} & \sel{1} & \sel{1} & \sel{1} & \\
+\lstick{$|0\rangle$} & & \gate{R_y} & \sel{1} & \sel{1} & \sel{1} & \sel{1} & \\
+\lstick{$|0\rangle$} & & & \gate{R_y} & \sel{1} & \sel{1} & \sel{1} & \\
+\lstick{$|0\rangle$} & & & & \gate{R_y} & \sel{1} & \sel{1} & \\
+\lstick{$|0\rangle$} & & & & & \gate{R_y} & \sel{1} & \\
+\lstick{$|0\rangle_a$} & & & & & & \gate{R_y(\theta_m)} & \meter{}\rstick{$p(t)$}
+\end{quantikz}
+\end{minipage}
+
+\vspace{12pt}
+%------------------------------------------------------------ (c) and (d)
+\begin{minipage}[t]{0.5\linewidth}
+\pan{c}{Amplitude estimation}\\[5pt]
+\begin{quantikz}[row sep={22pt,between origins},column sep=6pt]
+\lstick{$|0\rangle^{\otimes\kappa}$} & \qwbundle{} & \gate[2]{W_K} &[6pt] \gategroup[2,steps=4,style={dashed,rounded corners=0pt,inner xsep=3pt,inner ysep=2pt},label style={label position=above,yshift=-1pt}]{$Q$, applied $m$ times} & \gate[2]{W_K^{\dagger}} & \gate[2]{S_0} & \gate[2]{W_K} &[6pt] & \\
+\lstick{$|0\rangle_a$} & & & \gate{S_{\rm good}} & & & & & \meter{}
+\end{quantikz}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\pan{d}{Staircase loader, $n=7$, $\chi=4$}\\[5pt]
+\begin{quantikz}[row sep={13pt,between origins},column sep=7pt]
+\lstick{$|0\rangle$} & \gate[3]{U_1} & & & & & \rstick{$j_6$} \\
+\lstick{$|0\rangle$} & & \gate[3]{U_2} & & & & \rstick{$j_5$} \\
+\lstick{$|0\rangle$} & & & \gate[3]{U_3} & & & \rstick{$j_4$} \\
+\lstick{$|0\rangle$} & & & & \gate[3]{U_4} & & \rstick{$j_3$} \\
+\lstick{$|0\rangle$} & & & & & \gate[3]{U_5} & \rstick{$j_2$} \\
+\lstick{$|0\rangle$} & & & & & & \rstick{$j_1$} \\
+\lstick{$|0\rangle$} & & & & & & \rstick{$j_0$}
+\end{quantikz}
+\end{minipage}
+
+\vspace{12pt}
+%------------------------------------------------------------ (e) and (f)
+\begin{minipage}[t]{0.5\linewidth}
+\pan{e}{Overlap for the variational step}\\[5pt]
+\begin{quantikz}[row sep={19pt,between origins},column sep=10pt]
+\lstick[4]{$|0\rangle^{\otimes n}$} & \gate[4]{U(\boldsymbol{x})} & \gate[4]{U_{\phi}^{\dagger}} & \meter{} & \setwiretype{n}\rstick[4]{$F=\Pr[0\cdots0]$} \\
+ & & & \meter{} & \setwiretype{n} \\
+ \setwiretype{n} & & & \vdots & \\
+ & & & \meter{} & \setwiretype{n}
+\end{quantikz}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\pan{f}{One restarted Carleman interval}\\[5pt]
+\begin{quantikz}[row sep={19pt,between origins},column sep=10pt]
+\lstick{$|0\rangle_a$} & \gate[5]{U_\tau} & & \meter{} \\
+\lstick[4]{$|0\rangle^{\otimes 8}$} & & & \meter{} \\
+ \setwiretype{n} & & & \vdots \\
+ & & \gate{H} & \meter{}\rstick{qubit $m$} \\
+ & & & \meter{}
+\end{quantikz}
+\end{minipage}
+\end{minipage}
+\end{document}

@@ -24,7 +24,7 @@ qcb/
   supplementary.pdf          this file (source: supplementary.tex)
   scripts/
     figstyle.py              plotting style shared by the figures
-    fig_circuits.py          Figure 1
+    fig_circuits.tex         Figure 1
     graphical_abstract.py    graphical abstract
     qcb_1d/                  slender-jet solver, linear circuit, 1-D compression
     qcb_ext/                 amplitude estimation, noise, 60-case study, variational step
@@ -55,7 +55,7 @@ The full three-dimensional fields are about 370 MB and are not in the repository
 File & What it does & Writes\\
 \midrule\endhead
 \nolinkurl{figstyle.py} & Fonts, colours and the \texttt{save} function shared by the figures. & nothing\\[2pt]
-\nolinkurl{fig_circuits.py} & Draws the two circuits: the linear stage and the staircase loader. & Fig. 1\\[2pt]
+\nolinkurl{fig_circuits.tex} & Draws the six circuits with the \LaTeX{} package \texttt{quantikz}. Compile with \texttt{pdflatex}. & Fig. 1\\[2pt]
 \nolinkurl{graphical_abstract.py} & Draws the graphical abstract. Takes the full field file \nolinkurl{single_256.npz} as its argument. & \nolinkurl{graphical_abstract.png} \newline \nolinkurl{graphical_abstract.pdf}\\[2pt]
 \bottomrule
 \end{longtable}
@@ -145,7 +145,7 @@ Folder & What it holds & Paper\\
 \section{Where each table and figure comes from}
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}}
 \toprule Item & Script & File in \texttt{figures/} or \texttt{data/}\\ \midrule\endhead
-Fig. 1 & \nolinkurl{fig_circuits.py} & \nolinkurl{fig1_qcb_circuits}\\
+Fig. 1 & \nolinkurl{fig_circuits.tex} & \nolinkurl{fig1_qcb_circuits}\\
 Fig. 2 & \nolinkurl{qcb_1d/fig_qcb.py} & \nolinkurl{fig2_linear_circuit}\\
 Fig. 3 & \nolinkurl{qcb_ext/fig_ext.py} & \nolinkurl{fig3_noise_breakup_time}\\
 Fig. 4 & \nolinkurl{qcb_1d/fig_qcb.py} & \nolinkurl{fig4_compressed_breakup}\\
